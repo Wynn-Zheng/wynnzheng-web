@@ -7,5 +7,50 @@
   "url": "https://web.wynnzheng.icu",
   "tags": ["Astro", "TypeScript", "静态站", "响应式"],
   "order": 2,
-  "cover": "cover.png"
+  "cover": "cover.png",
+  "hasDetailPage": true,
+  "githubUrl": "https://github.com/wynnzheng",
+  "duration": "持续迭代（首版约 1 周）",
+  "role": "全栈独立开发",
+  "deliverable": "1 套静态官网 + 作品详情页 + 部署脚本",
+  "background": "个人接单需要一张「能说明白、敢联系」的业务官网：服务、案例、流程和联系方式要在同一站点里一次说清，同时加载快、维护简单、部署不依赖常驻 Node。本站点即按这个目标搭建，也是作品集模块的落地示例。",
+  "useCaseTable": [
+    { "need": "工作室 / 个人品牌官网", "proves": "服务、案例、合作流程与联系路径完整呈现" },
+    { "need": "加载快、易部署", "proves": "Astro 静态导出，宝塔上传 dist 即可" },
+    { "need": "案例可持续增加", "proves": "public/cases/ 放文件夹自动收录，无需改代码" }
+  ],
+  "highlights": [
+    {
+      "title": "文件夹驱动作品集",
+      "feature": "新增案例 = 新建 public/cases/ 子目录 + case.json",
+      "tech": "构建时 getCases() 自动读取并排序",
+      "benefit": "维护成本低，适合案例逐步增加的工作室站点",
+      "image": "highlight-1.png"
+    },
+    {
+      "title": "静态构建与一键部署",
+      "feature": "npm run build 产出 dist，无服务器端运行时",
+      "tech": "Astro SSG + pack-upload.ps1 本地构建脚本",
+      "benefit": "托管成本低，上线快，适合展示型官网",
+      "image": "highlight-2.png"
+    },
+    {
+      "title": "滚动动效与联系转化",
+      "feature": "Lenis 平滑滚动、区块入场、页脚联系呼吸高亮",
+      "tech": "Lenis + GSAP ScrollTrigger，支持 reduced-motion 降级",
+      "benefit": "提升专业感，同时引导客户滚到联系区",
+      "image": "highlight-3.png"
+    }
+  ],
+  "challenges": [
+    {
+      "problem": "单页站点区块多，滚动动效容易造成「划不动」或与页脚联系区冲突。",
+      "solution": "弃用 scroll-snap，流程区采用 persist 模式只入场一次；联系按钮统一锚点到本页 #contact，与 Lenis 共用滚动控制器。"
+    }
+  ],
+  "trust": {
+    "consoleWatermark": false
+  },
+  "priceHint": "同类展示型工作室官网参考 ¥3,000 起（以需求清单为准）",
+  "lastUpdated": "2026-08-24"
 }
