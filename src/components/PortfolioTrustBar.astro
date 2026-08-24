@@ -1,0 +1,110 @@
+---
+import type { CaseDetail } from '../utils/cases';
+
+interface Props {
+  item: CaseDetail;
+}
+
+const { item } = Astro.props;
+const { trust, url, githubUrl } = item;
+const lighthouse = trust?.lighthouse;
+
+const items: { label: string; value: string; href?: string }[] = [];
+
+if (githubUrl) {
+  items.push({ label: 'GitHub', value: '查看开源与提交记录', href: githubUrl });
+}
+
+if (url && trust?.consoleWatermark) {
+  items.push({
+    label: '控制台水印',
+    value: '访问线上站按 F12 可查看开发者署名',
+    href: url,
+  });
+}
+
+if (lighthouse?.performance || lighthouse?.accessibility || lighthouse?.bestPractices) {
+  const scores = [
+    lighthouse.performance != null ? `Performance ${lighthouse.performance}` : null,
+    lighthouse.accessibility != null ? `Accessibility ${lighthouse.accessibility}` : null,
+    lighthouse.bestPractices != null ? `Best Practices ${lighthouse.bestPractices}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  items.push({ label: 'Lighthouse', value: scores });
+}
+---
+
+{
+  items.length > 0 && (
+    <section class="trust-bar surface module__panel" aria-label="信任验证" data-reveal="panel">
+      <p class="trust-bar__label">可验证</p>
+      <ul class="trust-bar__list">
+        {
+          items.map((entry) => (
+            <li class="trust-bar__item">
+              <span class="trust-bar__key">{entry.label}</span>
+              {
+                entry.href ? (
+                  <a href={entry.href} target="_blank" rel="noopener noreferrer">
+                    {entry.value}
+                  </a>
+                ) : (
+                  <span>{entry.value}</span>
+                )
+              }
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .trust-bar {
+    padding: 1rem 1.1rem;
+  }
+
+  .trust-bar__label {
+    margin: 0 0 0.65rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .trust-bar__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .trust-bar__item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.65rem;
+    align-items: baseline;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .trust-bar__key {
+    min-width: 5.5rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .trust-bar__item a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .trust-bar__item span {
+    color: var(--ink-muted);
+  }
+</style>

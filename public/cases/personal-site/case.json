@@ -1,9 +1,56 @@
 {
   "title": "妄言的小站 · 虚空终端",
+  "subtitle": "个人品牌全栈站：博客、云盘、管理后台",
   "type": "自研作品",
   "summary": "个人全栈站：博客、云盘、实验室与管理后台。前后端分离，含登录、文件与内容审核等完整能力，可在线访问体验。",
+  "useCases": ["个人品牌", "技术博客", "文件分享"],
   "url": "https://wynnzheng.icu",
   "tags": ["Vue 3", "NestJS", "PostgreSQL", "云盘", "内容审核"],
   "order": 1,
-  "cover": "cover.png"
+  "cover": "cover.png",
+  "hasDetailPage": true,
+  "githubUrl": "https://github.com/wynnzheng",
+  "duration": "持续迭代（首版约 2 周上线）",
+  "role": "全栈独立开发",
+  "deliverable": "1 个前台门户 + 1 个管理后台 + 1 个云盘模块",
+  "background": "在做这个项目之前，我和很多内容创作者一样面临一个痛点：现有博客平台限制多、数据不在自己手里、想加云盘几乎不可能。所以我从 0 到 1 搭建了一个完全自主可控的个人全栈站点——既能自由发布内容，也能管理文件，并通过后台更新前台，而不必每次改代码。",
+  "useCaseTable": [
+    { "need": "个人品牌 / 技术博客", "proves": "完整内容发布、分类与检索能力" },
+    { "need": "文件分享与云存储", "proves": "大文件分片上传与断点续传" },
+    { "need": "不依赖第三方平台", "proves": "自主前台 + 后台管理系统一体交付" }
+  ],
+  "highlights": [
+    {
+      "title": "动态内容管理",
+      "feature": "支持 Markdown 写作、分类标签与内容检索",
+      "tech": "Vue 3 前台 + NestJS REST API + PostgreSQL",
+      "benefit": "可在后台随时发布或编辑内容，前台实时更新，无需懂代码",
+      "image": "highlight-1.png"
+    },
+    {
+      "title": "文件云盘系统",
+      "feature": "大文件上传、断点续传与文件列表管理",
+      "tech": "NestJS 流式分片上传，服务端按片写入磁盘",
+      "benefit": "上传大文件不怕断网中断，体验更稳定",
+      "image": "highlight-2.png"
+    },
+    {
+      "title": "深色 / 浅色主题",
+      "feature": "系统主题跟随与手动切换",
+      "tech": "CSS 变量 + 前端状态持久化",
+      "benefit": "在不同光线环境下阅读与操作更舒适",
+      "image": "highlight-3.png"
+    }
+  ],
+  "challenges": [
+    {
+      "problem": "云盘模块需支持大文件上传，但服务器内存有限，直接读入内存容易 OOM。",
+      "solution": "采用流式分片上传：每接收一片即写入磁盘临时目录，完成后合并。内存占用稳定，支持 GB 级文件传输。"
+    }
+  ],
+  "trust": {
+    "consoleWatermark": true
+  },
+  "priceHint": "同类全栈个人站参考 ¥8,000 起（以需求清单为准）",
+  "lastUpdated": "2026-08-24"
 }

@@ -1,0 +1,98 @@
+---
+import { faq } from '../data/site';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+
+<section class="faq surface module__panel" aria-labelledby="faq-heading" data-reveal="panel">
+  <div class="section__head faq__head">
+    <p class="eyebrow">FAQ</p>
+    <h2 id="faq-heading">常见问题</h2>
+    <p>合作前可能会关心的几点，展开查看即可。</p>
+  </div>
+  <div class="faq__list">
+    {
+      faq.map((item) => (
+        <details class="faq__item">
+          <summary>{item.question}</summary>
+          <p>{item.answer}</p>
+        </details>
+      ))
+    }
+  </div>
+</section>
+
+<script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
+<style>
+  .faq {
+    margin-top: 1.25rem;
+    padding: 1.1rem 1.15rem 1.15rem;
+  }
+
+  .faq__head {
+    margin-bottom: 0.85rem;
+  }
+
+  .faq__list {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .faq__item {
+    border: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .faq__item summary {
+    padding: 0.85rem 0.95rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.45;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__item summary::after {
+    content: '+';
+    float: right;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .faq__item[open] summary::after {
+    content: '−';
+  }
+
+  .faq__item summary:hover,
+  .faq__item summary:focus-visible {
+    color: var(--accent);
+    outline: none;
+  }
+
+  .faq__item p {
+    margin: 0;
+    padding: 0 0.95rem 0.95rem;
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: var(--ink-muted);
+    border-top: 1px solid var(--line);
+    padding-top: 0.75rem;
+  }
+</style>

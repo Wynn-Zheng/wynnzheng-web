@@ -31,24 +31,24 @@ public/cases/
 | `order` | 建议 | 排序数字，越小越靠前 |
 | `type` | 可选 | 如「自研作品」「客户项目」「场景演示」 |
 | `cover` | 可选 | 封面文件名，默认 `cover.png` |
+| `subtitle` | 可选 | 一句话商业价值，显示在标题下 |
+| `useCases` | 建议 | 适用场景标签，列表页优先展示 |
+| `hasDetailPage` | 可选 | `true` 时显示「查看详情」并生成 `/portfolio/{slug}` |
 
-没有 `cover.png` 时，页面上会显示「截图待补充」——**上线前应补齐**。
+## V6 详情页扩展字段（Phase 1，已实现读取）
 
----
+| 字段 | 用途 |
+|------|------|
+| `githubUrl` | 详情页 GitHub 链接 |
+| `duration` / `role` / `deliverable` | 项目概览四格 |
+| `background` | 背景与目标 |
+| `useCaseTable` | 适用场景表格 `[{ need, proves }]` |
+| `highlights` | 核心亮点 `[{ title, feature, tech, benefit, image? }]` |
+| `challenges` | 关键难题 `[{ problem, solution }]` |
+| `trust` | `{ consoleWatermark?, lighthouse? }` |
+| `priceHint` / `lastUpdated` | 转化区参考价、页头更新日期 |
 
-## V6 计划扩展字段（尚未实现）
-
-以下字段在 [作品集模块优化方案 §4](../../docs/作品集模块优化方案.md) 中规划，**当前 `getCases()` 不会读取**；实现前请勿依赖。
-
-| 字段 | Phase | 用途 |
-|------|-------|------|
-| `subtitle` | 0 | 一句话商业价值 |
-| `useCases` | 0 | 适用场景标签（对客户比 tags 更重要） |
-| `hasDetailPage` | 1 | `true` 时生成 `/portfolio/[slug]` |
-| `githubUrl` | 1 | 详情页 GitHub 链接 |
-| `highlights` / `trust` / `priceHint` 等 | 1 | 详情页扩展内容 |
-
-**是否值得做**：✅ Phase 0 的 `useCases`/`subtitle` 优先；详情字段随 Phase 1 一并加。
+仅 `hasDetailPage: true` 的案例会生成详情页。亮点图 `image` 为可选文件名，不存在则只显示文字。
 
 ---
 
@@ -65,6 +65,8 @@ public/cases/
   "cover": "cover.png"
 }
 ```
+
+没有 `cover.png` 时，页面上会显示「截图待补充」——**上线前应补齐**。
 
 ---
 

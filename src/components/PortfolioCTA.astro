@@ -1,0 +1,43 @@
+---
+import { portfolioMeta } from '../data/site';
+
+interface Props {
+  priceHint?: string;
+}
+
+const { priceHint } = Astro.props;
+---
+
+<section class="portfolio-cta surface module__panel" data-reveal="panel">
+  {priceHint && <p class="portfolio-cta__price">{priceHint}</p>}
+  <p class="portfolio-cta__note">* 最终报价以具体需求清单为准</p>
+  <p class="portfolio-cta__lead">{portfolioMeta.detailCta}</p>
+  <a class="btn btn--primary" href="#contact">联系合作</a>
+</section>
+
+<style>
+  .portfolio-cta {
+    padding: 1.15rem 1.2rem;
+  }
+
+  .portfolio-cta__price {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .portfolio-cta__note {
+    margin: 0 0 0.85rem;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+  }
+
+  .portfolio-cta__lead {
+    margin: 0 0 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+</style>

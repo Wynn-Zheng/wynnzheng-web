@@ -1,0 +1,602 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PortfolioCTA from '../../components/PortfolioCTA.astro';
+import PortfolioTrustBar from '../../components/PortfolioTrustBar.astro';
+import { site, portfolioMeta } from '../../data/site';
+import {
+  getCaseBySlug,
+  getCaseDetailSlugs,
+  getCaseDetailNeighbors,
+} from '../../utils/cases';
+
+export function getStaticPaths() {
+  return getCaseDetailSlugs().map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const item = slug ? getCaseBySlug(slug) : undefined;
+
+if (!item) {
+  return Astro.redirect('/#works');
+}
+
+const { prev, next } = getCaseDetailNeighbors(item.slug);
+const pageUrl = `${site.url}/portfolio/${item.slug}`;
+const pageDescription = item.subtitle ?? item.summary;
+---
+
+<BaseLayout title={item.title} description={pageDescription} canonical={pageUrl}>
+  <article class="case-detail section">
+    <div class="wrap module">
+      <header class="case-detail__top" data-reveal="head">
+        <a class="case-detail__back" href="/#works">{portfolioMeta.backToWorks}</a>
+        {item.lastUpdated && <p class="case-detail__updated">最后更新：{item.lastUpdated}</p>}
+      </header>
+
+      <section class="case-hero surface" data-reveal="panel">
+        {item.type && <p class="case-hero__type">{item.type}</p>}
+        <h1>{item.title}</h1>
+        {item.subtitle && <p class="case-hero__subtitle">{item.subtitle}</p>}
+        {
+          item.tags.length > 0 && (
+            <ul class="case-hero__tags" aria-label="技术标签">
+              {item.tags.map((tag) => <li>{tag}</li>)}
+            </ul>
+          )
+        }
+        <div class="case-hero__actions">
+          {
+            item.url && (
+              <a class="btn btn--primary" href={item.url} target="_blank" rel="noopener noreferrer">
+                访问线上站点
+              </a>
+            )
+          }
+          {
+            item.githubUrl && (
+              <a class="btn btn--ghost" href={item.githubUrl} target="_blank" rel="noopener noreferrer">
+                GitHub
+              </a>
+            )
+          }
+        </div>
+        {
+          item.cover ? (
+            <div class="case-hero__media">
+              <img src={item.cover} alt={`${item.title}主界面截图`} loading="eager" decoding="async" />
+            </div>
+          ) : (
+            <div class="case-hero__placeholder" role="img" aria-label={`${item.title}封面待补充`}>
+              主截图待补充<br /><span>放入 cover.png</span>
+            </div>
+          )
+        }
+      </section>
+
+      {
+        (item.type || item.duration || item.role || item.deliverable) && (
+          <section class="case-overview" aria-label="项目概览" data-reveal="item">
+            <div class="case-overview__grid">
+              {item.type && (
+                <div class="case-overview__cell surface module__panel">
+                  <p class="case-overview__key">项目类型</p>
+                  <p class="case-overview__val">{item.type}</p>
+                </div>
+              )}
+              {item.duration && (
+                <div class="case-overview__cell surface module__panel">
+                  <p class="case-overview__key">开发周期</p>
+                  <p class="case-overview__val">{item.duration}</p>
+                </div>
+              )}
+              {item.role && (
+                <div class="case-overview__cell surface module__panel">
+                  <p class="case-overview__key">我的角色</p>
+                  <p class="case-overview__val">{item.role}</p>
+                </div>
+              )}
+              {item.deliverable && (
+                <div class="case-overview__cell surface module__panel">
+                  <p class="case-overview__key">交付成果</p>
+                  <p class="case-overview__val">{item.deliverable}</p>
+                </div>
+              )}
+            </div>
+          </section>
+        )
+      }
+
+      {item.background && (
+        <section class="case-block" data-reveal="item">
+          <div class="section__head">
+            <p class="eyebrow">Background</p>
+            <h2>背景与目标</h2>
+          </div>
+          <div class="case-block__body surface module__panel">
+            <p>{item.background}</p>
+          </div>
+        </section>
+      )}
+
+      {
+        item.useCaseTable && item.useCaseTable.length > 0 && (
+          <section class="case-block" data-reveal="item">
+            <div class="section__head">
+              <p class="eyebrow">Fit</p>
+              <h2>适用场景</h2>
+            </div>
+            <div class="case-table surface module__panel">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">如果你需要</th>
+                    <th scope="col">这个项目证明我能做</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {
+                    item.useCaseTable.map((row) => (
+                      <tr>
+                        <td>{row.need}</td>
+                        <td>{row.proves}</td>
+                      </tr>
+                    ))
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )
+      }
+
+      {
+        item.highlights && item.highlights.length > 0 && (
+          <section class="case-block" data-reveal="item">
+            <div class="section__head">
+              <p class="eyebrow">Highlights</p>
+              <h2>核心亮点</h2>
+            </div>
+            <div class="case-highlights">
+              {
+                item.highlights.map((highlight, index) => (
+                  <article
+                    class:list={['case-highlight surface', { 'case-highlight--reverse': index % 2 === 1 }]}
+                    data-reveal="item"
+                  >
+                    {
+                      highlight.image && (
+                        <div class="case-highlight__media">
+                          <img
+                            src={highlight.image}
+                            alt={`${highlight.title}界面示意`}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </div>
+                      )
+                    }
+                    <div class="case-highlight__body module__panel">
+                      <h3>{highlight.title}</h3>
+                      <dl class="case-highlight__list">
+                        <div>
+                          <dt>功能</dt>
+                          <dd>{highlight.feature}</dd>
+                        </div>
+                        <div>
+                          <dt>技术</dt>
+                          <dd>{highlight.tech}</dd>
+                        </div>
+                        <div>
+                          <dt>收益</dt>
+                          <dd>{highlight.benefit}</dd>
+                        </div>
+                      </dl>
+                    </div>
+                  </article>
+                ))
+              }
+            </div>
+          </section>
+        )
+      }
+
+      <PortfolioTrustBar item={item} />
+
+      {
+        item.challenges && item.challenges.length > 0 && (
+          <section class="case-block" data-reveal="item">
+            <div class="section__head">
+              <p class="eyebrow">Challenge</p>
+              <h2>关键难题</h2>
+            </div>
+            <div class="case-challenges">
+              {
+                item.challenges.map((entry) => (
+                  <article class="case-challenge surface module__panel" data-reveal="item">
+                    <p class="case-challenge__problem"><strong>挑战：</strong>{entry.problem}</p>
+                    <p class="case-challenge__solution"><strong>方案：</strong>{entry.solution}</p>
+                  </article>
+                ))
+              }
+            </div>
+          </section>
+        )
+      }
+
+      <PortfolioCTA priceHint={item.priceHint} />
+
+      <nav class="case-detail__nav" aria-label="案例导航" data-reveal="item">
+        {
+          prev ? (
+            <a class="case-detail__nav-link" href={`/portfolio/${prev.slug}`}>
+              ← {prev.title}
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        <a class="case-detail__nav-link case-detail__nav-link--center" href="/#works">
+          返回列表
+        </a>
+        {
+          next ? (
+            <a class="case-detail__nav-link case-detail__nav-link--next" href={`/portfolio/${next.slug}`}>
+              {next.title} →
+            </a>
+          ) : (
+            <span />
+          )
+        }
+      </nav>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .case-detail {
+    padding: clamp(2rem, 5vh, 3rem) 0 clamp(3rem, 7vh, 4.5rem);
+  }
+
+  .case-detail__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .case-detail__back {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .case-detail__back:hover {
+    text-decoration: underline;
+  }
+
+  .case-detail__updated {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+  }
+
+  .case-hero {
+    padding: 1.25rem 1.2rem 1.1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .case-hero__type {
+    margin: 0 0 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .case-hero h1 {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .case-hero__subtitle {
+    margin: 0 0 0.85rem;
+    max-width: 40rem;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+
+  .case-hero__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .case-hero__tags li {
+    padding: 0.15rem 0.45rem;
+    border: 1px solid var(--line);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    background: var(--bg);
+  }
+
+  .case-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .case-hero__media {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .case-hero__media img {
+    width: 100%;
+    display: block;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .case-hero__placeholder {
+    display: grid;
+    place-content: center;
+    min-height: 10rem;
+    padding: 1rem;
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    background: color-mix(in srgb, var(--accent-soft) 40%, var(--bg));
+    border: 1px solid var(--line);
+  }
+
+  .case-hero__placeholder span {
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .case-overview {
+    margin-bottom: 1.5rem;
+  }
+
+  .case-overview__grid {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 720px) {
+    .case-overview__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .case-overview__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .case-overview__cell {
+    padding: 0.85rem 0.95rem;
+  }
+
+  .case-overview__key {
+    margin: 0 0 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .case-overview__val {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .case-block {
+    margin-bottom: 1.5rem;
+  }
+
+  .case-block__body {
+    padding: 1rem 1.1rem;
+  }
+
+  .case-block__body p {
+    margin: 0;
+    color: var(--ink-muted);
+    line-height: 1.65;
+  }
+
+  .case-table {
+    overflow-x: auto;
+    padding: 0.25rem;
+  }
+
+  .case-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  .case-table th,
+  .case-table td {
+    padding: 0.75rem 0.85rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .case-table th {
+    font-weight: 600;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--accent-soft) 35%, var(--bg-elevated));
+  }
+
+  .case-table td {
+    color: var(--ink-muted);
+  }
+
+  .case-highlights {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .case-highlight {
+    display: grid;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  @media (min-width: 760px) {
+    .case-highlight {
+      grid-template-columns: 1fr 1fr;
+      align-items: stretch;
+    }
+
+    .case-highlight--reverse .case-highlight__media {
+      order: 2;
+    }
+
+    .case-highlight--reverse .case-highlight__body {
+      order: 1;
+    }
+  }
+
+  .case-highlight__media {
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  @media (min-width: 760px) {
+    .case-highlight__media {
+      border-bottom: 0;
+      border-right: 1px solid var(--line);
+    }
+
+    .case-highlight--reverse .case-highlight__media {
+      border-right: 0;
+      border-left: 1px solid var(--line);
+    }
+  }
+
+  .case-highlight__media img {
+    width: 100%;
+    height: 100%;
+    min-height: 9rem;
+    display: block;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .case-highlight__body {
+    padding: 1rem 1.05rem;
+  }
+
+  .case-highlight__body h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .case-highlight__list {
+    margin: 0;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .case-highlight__list dt {
+    margin: 0 0 0.15rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .case-highlight__list dd {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+
+  .case-challenges {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .case-challenge {
+    padding: 1rem 1.05rem;
+  }
+
+  .case-challenge p {
+    margin: 0 0 0.65rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+
+  .case-challenge p:last-child {
+    margin-bottom: 0;
+  }
+
+  .case-challenge strong {
+    color: var(--ink);
+  }
+
+  .portfolio-cta {
+    margin: 1.5rem 0;
+  }
+
+  .trust-bar {
+    margin-bottom: 1.5rem;
+  }
+
+  .case-detail__nav {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0.75rem;
+    align-items: center;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .case-detail__nav-link {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .case-detail__nav-link:hover {
+    text-decoration: underline;
+  }
+
+  .case-detail__nav-link--center {
+    justify-self: center;
+    color: var(--ink-muted);
+  }
+
+  .case-detail__nav-link--next {
+    justify-self: end;
+    text-align: right;
+  }
+</style>

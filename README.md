@@ -52,6 +52,7 @@ powershell -ExecutionPolicy Bypass -File .\pack-upload.ps1
 |------|------|
 | [docs/README.md](docs/README.md) | 文档索引（建议先看） |
 | [docs/编辑指南.md](docs/编辑指南.md) | 改文案 / 案例 / 样式去哪改 |
+| [docs/微信分享预览图说明.md](docs/微信分享预览图说明.md) | OG 图规格与更换方法 |
 | [docs/待完善清单.md](docs/待完善清单.md) | 上线前 TODO |
 | [docs/滚动动效方案.md](docs/滚动动效方案.md) | Lenis + GSAP 动效 |
 | [docs/作品集模块优化方案.md](docs/作品集模块优化方案.md) | **作品集 V6 执行计划（主）** |

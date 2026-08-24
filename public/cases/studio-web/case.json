@@ -1,7 +1,9 @@
 {
   "title": "妄言工作室官网",
+  "subtitle": "工作室业务介绍与作品展示",
   "type": "自研作品",
   "summary": "本站点：工作室业务介绍、服务说明、作品展示与联系方式。Astro 静态构建，加载快、易部署，无需服务器常驻 Node。",
+  "useCases": ["企业官网", "工作室品牌", "静态站点"],
   "url": "https://web.wynnzheng.icu",
   "tags": ["Astro", "TypeScript", "静态站", "响应式"],
   "order": 2,
