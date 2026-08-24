@@ -1,0 +1,121 @@
+<div class="scroll-path" aria-hidden="true">
+  <svg
+    class="scroll-path__svg"
+    data-scroll-path-svg
+    preserveAspectRatio="xMidYMid meet"
+  >
+    <defs>
+      <linearGradient id="scroll-path-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.6" />
+        <stop offset="45%" stop-color="var(--accent)" stop-opacity="1" />
+        <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.5" />
+      </linearGradient>
+      <filter id="scroll-path-glow" x="-80%" y="-8%" width="260%" height="116%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+
+    <path class="scroll-path__track" data-scroll-path-track fill="none"></path>
+    <path
+      class="scroll-path__fill scroll-path__fill--glow"
+      data-scroll-path-fill-glow
+      fill="none"
+      filter="url(#scroll-path-glow)"
+    ></path>
+    <path class="scroll-path__fill" data-scroll-path-fill fill="none" stroke="url(#scroll-path-gradient)"></path>
+    <g class="scroll-path__nodes" data-scroll-path-nodes></g>
+  </svg>
+</div>
+
+<style>
+  .scroll-path {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  /* 尺寸由 scroll-path.ts 按路径比例计算，保证整条动线完整可见 */
+  .scroll-path__svg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: block;
+    transform: translate(-50%, -50%);
+    overflow: visible;
+  }
+
+  .scroll-path__track,
+  .scroll-path__fill,
+  .scroll-path__fill--glow {
+    fill: none;
+  }
+
+  .scroll-path__track {
+    stroke: color-mix(in srgb, var(--accent) 58%, var(--line));
+    stroke-width: 2.5;
+    stroke-dasharray: 6 11;
+    opacity: 0.3;
+  }
+
+  .scroll-path__fill {
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .scroll-path__fill--glow {
+    stroke: var(--accent);
+    stroke-width: 6;
+    opacity: 0.2;
+  }
+
+  :global(.scroll-path__node-ring) {
+    fill: var(--bg-elevated);
+    stroke: color-mix(in srgb, var(--accent) 50%, var(--line));
+    stroke-width: 2;
+    transition:
+      stroke 0.3s ease,
+      fill 0.3s ease;
+  }
+
+  :global(.scroll-path__node-core) {
+    fill: color-mix(in srgb, var(--accent) 40%, var(--bg-elevated));
+    stroke: none;
+    transition: fill 0.3s ease;
+  }
+
+  :global(.scroll-path__node.is-passed .scroll-path__node-ring) {
+    stroke: color-mix(in srgb, var(--accent) 78%, var(--line));
+  }
+
+  :global(.scroll-path__node.is-passed .scroll-path__node-core) {
+    fill: color-mix(in srgb, var(--accent) 62%, var(--bg-elevated));
+  }
+
+  :global(.scroll-path__node.is-active .scroll-path__node-ring) {
+    stroke: var(--accent);
+    fill: color-mix(in srgb, var(--accent-soft) 55%, var(--bg-elevated));
+  }
+
+  :global(.scroll-path__node.is-active .scroll-path__node-core) {
+    fill: var(--accent);
+  }
+
+  @media (max-width: 900px) {
+    .scroll-path {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-path {
+      display: none;
+    }
+  }
+</style>

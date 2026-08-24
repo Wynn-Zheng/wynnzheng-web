@@ -1,0 +1,57 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import ScrollPath from '../components/ScrollPath.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = site.name, description = site.description } = Astro.props;
+const fullTitle = title === site.name ? `${site.name} · ${site.nameEn}` : `${title} · ${site.name}`;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={site.url} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{fullTitle}</title>
+    <script is:inline>
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('motion-enhanced');
+      }
+    </script>
+    <style>
+      html.motion-enhanced [data-reveal='head'],
+      html.motion-enhanced [data-reveal='item'],
+      html.motion-enhanced [data-reveal='panel'],
+      html.motion-enhanced [data-reveal='hero-item'] {
+        opacity: 0;
+        transform: translate3d(0, 1.5rem, 0);
+      }
+    </style>
+  </head>
+  <body>
+    <ScrollPath />
+    <SiteHeader />
+    <main class="page-main">
+      <slot />
+    </main>
+    <SiteFooter />
+    <script>
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        import('../scripts/scroll-motion').then(({ initScrollMotion }) => {
+          initScrollMotion();
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,541 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site, services, processSteps, cooperation } from '../data/site';
+import { getCases } from '../utils/cases';
+
+const cases = getCases();
+const { about } = site;
+---
+
+<BaseLayout>
+  <section class="hero snap-section">
+    <div class="wrap module">
+      <div class="hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow" data-reveal="hero-item">Custom Web · Full-stack delivery</p>
+          <h1 data-reveal="hero-item">{site.name}</h1>
+          <p class="hero__tagline" data-reveal="hero-item">{site.tagline}</p>
+          <p class="hero__lead" data-reveal="hero-item">
+            面向需要官网、业务站或完整前后端交付的客户。少套路、可预期，把需求落到可上线的站点。
+          </p>
+          <div class="hero__actions" data-reveal="hero-item">
+            <a class="btn btn--primary" href="#contact">联系合作</a>
+            <a class="btn btn--ghost" href="#works">查看作品</a>
+          </div>
+        </div>
+        <aside class="hero__panel surface module__panel" aria-label="工作室要点" data-reveal="hero-item">
+          <p class="hero__panel-label">Studio</p>
+          <ul>
+            <li>结构先对齐，再动手做</li>
+            <li>交付可验收、可维护</li>
+            <li>个站作品可在线访问</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="snap-section snap-section--tint">
+    <div class="wrap module">
+      <div class="section__head" data-reveal="head">
+        <p class="eyebrow">About</p>
+        <h2>{about.heading}</h2>
+      </div>
+      <div class="about__body surface module__panel" data-reveal="panel">
+        <p class="about__name">{about.name} · {about.role}</p>
+        {about.paragraphs.map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="snap-section">
+    <div class="wrap module">
+      <div class="section__head" data-reveal="head">
+        <p class="eyebrow">Services</p>
+        <h2>可以一起做的事</h2>
+        <p>按目标裁剪范围，不堆无用模块。</p>
+      </div>
+      <div class="cards">
+        {
+          services.map((item) => (
+            <article class="card surface module__panel" data-reveal="item">
+              <h3>{item.title}</h3>
+              <p>{item.desc}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="works" class="snap-section snap-section--tint">
+    <div class="wrap module">
+      <div class="section__head" data-reveal="head">
+        <p class="eyebrow">Selected work</p>
+        <h2>作品</h2>
+        <p>自研与可公开展示的交付示例；新案例放入 <code>public/cases/</code> 即可自动收录。</p>
+      </div>
+      <div class="works-grid">
+        {
+          cases.map((item) => (
+            <article class="work surface" data-reveal="item">
+              <div class="work__media" data-reveal="media">
+                {
+                  item.cover ? (
+                    <img
+                      src={item.cover}
+                      alt={`${item.title}截图`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <div class="work__placeholder">截图待补充<br /><span>放入 cover.png</span></div>
+                  )
+                }
+              </div>
+              <div class="work__body module__panel">
+                {item.type && <p class="work__type">{item.type}</p>}
+                <h3>{item.title}</h3>
+                <p>{item.summary}</p>
+                <ul class="tags">
+                  {item.tags.map((tag) => <li>{tag}</li>)}
+                </ul>
+                {
+                  item.url ? (
+                    <a class="btn btn--primary" href={item.url} target="_blank" rel="noopener noreferrer">
+                      访问站点
+                    </a>
+                  ) : null
+                }
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="process" class="section section--flow" data-reveal-zone="persist">
+    <div class="wrap module">
+      <div class="section__head" data-reveal="head">
+        <p class="eyebrow">Process</p>
+        <h2>怎么合作</h2>
+        <p>节点清楚，减少来回猜。</p>
+      </div>
+      <ol class="steps">
+        {
+          processSteps.map((step, i) => (
+            <li class="surface module__panel" data-reveal="item">
+              <span class="steps__num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.desc}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="cooperation surface module__panel" data-reveal="panel">
+        <div class="cooperation__head">
+          <h3 class="cooperation__title">合作说明</h3>
+          <p class="cooperation__intro">{cooperation.intro}</p>
+          <p class="cooperation__response">
+            <strong>回复时间：</strong>{cooperation.responseTime}
+          </p>
+        </div>
+        <div class="cooperation__scopes">
+          {
+            cooperation.scopes.map((scope) => (
+              <article class="cooperation__scope" data-reveal="item">
+                <h4>{scope.title}</h4>
+                <p>{scope.desc}</p>
+                <p class="cooperation__timeline">{scope.timeline}</p>
+              </article>
+            ))
+          }
+        </div>
+        <ul class="cooperation__notes">
+          {cooperation.notes.map((note) => <li data-reveal="item">{note}</li>)}
+        </ul>
+        <div class="cooperation__cta" data-reveal="item">
+          <p>有项目想法？说明用途与大致时间，页脚可邮件、电话或社交联系。</p>
+          <a class="btn btn--primary" href="#contact">联系合作</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero__grid {
+    display: grid;
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  @media (min-width: 900px) {
+    .hero__grid {
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 1.25rem;
+    }
+  }
+
+  .hero h1 {
+    margin: 0 0 0.85rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 6.5vw, 4.25rem);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.05;
+  }
+
+  .hero__tagline {
+    margin: 0 0 0.85rem;
+    max-width: 28rem;
+    font-size: clamp(1.05rem, 2vw, 1.25rem);
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  .hero__lead {
+    margin: 0 0 1.35rem;
+    max-width: 34rem;
+    color: var(--ink-muted);
+    font-size: 0.975rem;
+    line-height: 1.65;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hero__panel {
+    height: 100%;
+  }
+
+  .hero__panel-label {
+    margin: 0 0 0.9rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .hero__panel ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .hero__panel li {
+    padding-left: 1rem;
+    border-left: 2px solid var(--accent);
+    color: var(--ink-muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .about__body {
+    width: 100%;
+  }
+
+  .about__name {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .about__body p {
+    margin: 0 0 0.75rem;
+    color: var(--ink-muted);
+    line-height: 1.65;
+    font-size: 0.9375rem;
+  }
+
+  .about__body p:last-child {
+    margin-bottom: 0;
+  }
+
+  .cards {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+
+  .card h3 {
+    margin: 0 0 0.6rem;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .card p {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .works-grid {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 860px) {
+    .works-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .work {
+    display: grid;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  @media (min-width: 640px) {
+    .work {
+      grid-template-columns: 0.95fr 1.05fr;
+      align-items: stretch;
+    }
+  }
+
+  .work__media {
+    border-right: 1px solid var(--line);
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  @media (max-width: 639px) {
+    .work__media {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+  }
+
+  .work__media img {
+    width: 100%;
+    height: 100%;
+    min-height: 9rem;
+    display: block;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+    will-change: transform;
+  }
+
+  .work__placeholder {
+    display: grid;
+    place-content: center;
+    min-height: 9rem;
+    padding: 1rem;
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    background: color-mix(in srgb, var(--accent-soft) 40%, var(--bg));
+  }
+
+  .work__placeholder span {
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .work__body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .work__type {
+    margin: 0 0 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .work h3 {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .work p {
+    margin: 0 0 0.85rem;
+    color: var(--ink-muted);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tags li {
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--line);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    background: var(--bg);
+  }
+
+  .steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 800px) {
+    .steps {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .steps li {
+    display: grid;
+    gap: 0.6rem;
+    border-top: 2px solid var(--accent);
+  }
+
+  .steps__num {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .steps h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .steps p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+    line-height: 1.55;
+  }
+
+  .cooperation__title {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .cooperation__intro {
+    margin: 0 0 0.65rem;
+    color: var(--ink-muted);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .cooperation__response {
+    margin: 0 0 1.15rem;
+    font-size: 0.9rem;
+  }
+
+  .cooperation__scopes {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 1.15rem;
+  }
+
+  @media (min-width: 768px) {
+    .cooperation__scopes {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .cooperation__scope {
+    padding: 0.9rem 0.95rem;
+    border: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .cooperation__scope h4 {
+    margin: 0 0 0.4rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .cooperation__scope p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+    line-height: 1.55;
+  }
+
+  .cooperation__timeline {
+    margin: 0.45rem 0 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .cooperation__notes {
+    margin: 0 0 1.15rem;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .cooperation__notes li {
+    padding-left: 0.9rem;
+    border-left: 2px solid var(--accent-soft);
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+    line-height: 1.55;
+  }
+
+  .cooperation__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--accent-soft) 35%, var(--bg-elevated));
+  }
+
+  .cooperation__cta p {
+    margin: 0;
+    flex: 1;
+    min-width: min(100%, 16rem);
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    line-height: 1.55;
+  }
+</style>

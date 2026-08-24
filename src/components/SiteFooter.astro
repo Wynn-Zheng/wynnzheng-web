@@ -1,0 +1,138 @@
+---
+import { site } from '../data/site';
+import FooterContact from './FooterContact.astro';
+
+const year = new Date().getFullYear();
+const { icp, icpUrl, police, policeUrl } = site.beian;
+---
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <div>
+      <p class="site-footer__brand">{site.name}</p>
+      <p class="site-footer__meta">{site.nameEn} · {site.domain}</p>
+    </div>
+    <div class="site-footer__right">
+      <FooterContact />
+      <p class="site-footer__copy">© {year} {site.name}</p>
+      <div class="site-footer__beian" aria-label="网站备案信息">
+        <a
+          class="site-footer__beian-link"
+          href={icpUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >{icp}</a>
+        <a
+          class="site-footer__beian-link site-footer__beian-link--police"
+          href={policeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img
+            class="site-footer__beian-gongan"
+            src="/gongan.png"
+            alt="公安备案"
+            width="16"
+            height="16"
+          />
+          <span>{police}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    z-index: 10;
+    overflow: visible;
+    border-top: 1px solid var(--line);
+    padding: 2.5rem 0 3rem;
+    background-color: color-mix(in srgb, var(--accent-soft) 28%, var(--bg));
+  }
+
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .site-footer__brand {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .site-footer__meta,
+  .site-footer__copy {
+    margin: 0.35rem 0 0;
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+  }
+
+  .site-footer__right {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+    text-align: left;
+    overflow: visible;
+    width: min(100%, 24rem);
+  }
+
+  .site-footer__copy {
+    margin: 0;
+    text-align: right;
+  }
+
+  .site-footer__beian {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.35rem 1rem;
+  }
+
+  .site-footer__beian-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--ink-muted);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .site-footer__beian-link:hover {
+    color: var(--ink);
+  }
+
+  .site-footer__beian-gongan {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    display: block;
+    object-fit: contain;
+  }
+
+  @media (max-width: 640px) {
+    .site-footer__right {
+      align-items: stretch;
+      text-align: left;
+      width: 100%;
+    }
+
+    .site-footer__copy {
+      text-align: left;
+    }
+
+    .site-footer__beian {
+      justify-content: flex-start;
+    }
+  }
+</style>

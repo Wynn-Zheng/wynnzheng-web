@@ -1,0 +1,318 @@
+---
+import { site } from '../data/site';
+
+const { contact } = site;
+
+const hasHref = (href?: string) => Boolean(href && href.startsWith('http'));
+---
+
+<div class="footer-contact" id="contact" data-footer-contact>
+  <p class="footer-contact__title">关于我们</p>
+  <div class="footer-contact__direct">
+    <button
+      type="button"
+      class="footer-contact__copy"
+      data-copy={contact.email}
+      data-copy-label="邮箱"
+      aria-label={`复制邮箱 ${contact.email}`}
+    >
+      <span class="footer-contact__copy-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M4 6h16v12H4z" stroke-linejoin="round"></path>
+          <path d="m4 7 8 6 8-6" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </span>
+      <span class="footer-contact__copy-text">{contact.email}</span>
+    </button>
+    <button
+      type="button"
+      class="footer-contact__copy"
+      data-copy={contact.phone}
+      data-copy-label="手机号"
+      aria-label={`复制手机号 ${contact.phone}`}
+    >
+      <span class="footer-contact__copy-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path
+            d="M6.5 4h11a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-13A1.5 1.5 0 0 1 6.5 4z"
+            stroke-linejoin="round"></path>
+          <path d="M10 17h4" stroke-linecap="round"></path>
+        </svg>
+      </span>
+      <span class="footer-contact__copy-text">{contact.phone}</span>
+    </button>
+  </div>
+  <ul class="footer-contact__list" role="list">
+    {
+      contact.social.map((item) => {
+        const link = hasHref(item.href) ? item.href : undefined;
+        const ariaLabel = link
+          ? `${item.label}，点击查看主页，悬停显示二维码`
+          : `${item.label}，悬停查看二维码`;
+
+        return (
+          <li class="footer-contact__item">
+            {link ? (
+              <a
+                class="footer-contact__btn"
+                href={link}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={ariaLabel}
+              >
+                <img src={`/icons/social/${item.id}.svg`} width="22" height="22" alt="" />
+              </a>
+            ) : (
+              <button type="button" class="footer-contact__btn" aria-label={ariaLabel}>
+                <img src={`/icons/social/${item.id}.svg`} width="22" height="22" alt="" />
+              </button>
+            )}
+            <div class="footer-contact__popover" role="tooltip">
+              {link ? (
+                <a
+                  class="footer-contact__qr-link"
+                  href={link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${item.label}二维码，点击查看主页`}
+                >
+                  <img src={item.qr} alt={`${item.label}二维码`} />
+                </a>
+              ) : (
+                <img src={item.qr} alt={`${item.label}二维码`} />
+              )}
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
+  <p class="footer-contact__toast" role="status" aria-live="polite" hidden></p>
+</div>
+
+<script>
+  import { initFooterContact } from '../scripts/footer-contact';
+
+  document.querySelectorAll('[data-footer-contact]').forEach((el) => {
+    if (el instanceof HTMLElement) initFooterContact(el);
+  });
+</script>
+
+<style>
+  .footer-contact {
+    --contact-qr-width: 9.35rem;
+    --fc-pulse-duration: 2.8s;
+    --fc-pulse-bg: color-mix(in srgb, var(--accent) 28%, var(--accent-soft));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+    width: 100%;
+    min-width: min(100%, 22rem);
+    padding: 1.2rem 1.15rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background-color: var(--bg-elevated);
+    box-shadow: 0 6px 24px rgba(22, 20, 16, 0.07);
+    overflow: visible;
+    scroll-margin-top: calc(var(--header-height) + 0.5rem);
+    scroll-margin-bottom: 2.5rem;
+  }
+
+  /* 滚到位后：一次呼吸（渐亮再渐暗） */
+  .footer-contact.is-pulsing {
+    animation: footer-contact-breathe var(--fc-pulse-duration) ease-in-out forwards;
+  }
+
+  @keyframes footer-contact-breathe {
+    0%,
+    100% {
+      background-color: var(--bg-elevated);
+      border-color: var(--line);
+      box-shadow: 0 6px 24px rgba(22, 20, 16, 0.07);
+    }
+
+    50% {
+      background-color: var(--fc-pulse-bg);
+      border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
+      box-shadow:
+        0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent),
+        0 10px 30px rgba(22, 20, 16, 0.1);
+    }
+  }
+
+  .footer-contact__title {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+  }
+
+  .footer-contact__direct {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    width: 100%;
+  }
+
+  .footer-contact__copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--accent);
+    cursor: pointer;
+    text-align: left;
+    align-self: flex-start;
+  }
+
+  .footer-contact__copy:hover,
+  .footer-contact__copy:focus-visible {
+    color: #16382b;
+  }
+
+  .footer-contact__copy-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--accent);
+  }
+
+  .footer-contact__copy-icon svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .footer-contact__copy-text {
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    word-break: break-all;
+  }
+
+  .footer-contact__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer-contact__item {
+    position: relative;
+    overflow: visible;
+  }
+
+  .footer-contact__btn {
+    display: grid;
+    place-items: center;
+    width: 2.65rem;
+    height: 2.65rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease;
+  }
+
+  .footer-contact__btn img {
+    width: 1.25rem;
+    height: 1.25rem;
+    display: block;
+  }
+
+  .footer-contact__btn:hover,
+  .footer-contact__btn:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .footer-contact__popover {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 0.55rem);
+    z-index: 40;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-50%) translateY(4px);
+    transition:
+      opacity 0.18s ease,
+      visibility 0.18s ease,
+      transform 0.18s ease;
+    pointer-events: none;
+    line-height: 0;
+  }
+
+  .footer-contact__qr-link {
+    display: block;
+    line-height: 0;
+  }
+
+  .footer-contact__popover img {
+    display: block;
+    width: var(--contact-qr-width);
+    height: auto;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+    border-radius: var(--radius);
+    box-shadow: 0 12px 32px rgba(22, 20, 16, 0.18);
+  }
+
+  .footer-contact__item:hover .footer-contact__popover {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+
+  .footer-contact__toast {
+    position: absolute;
+    top: -2rem;
+    left: 0;
+    margin: 0;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--line);
+    background: var(--bg-elevated);
+    font-size: 0.75rem;
+    color: var(--accent);
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(22, 20, 16, 0.08);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer-contact.is-pulsing {
+      animation: none;
+      background-color: color-mix(in srgb, var(--accent) 18%, var(--accent-soft));
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .footer-contact {
+      width: 100%;
+    }
+  }
+</style>

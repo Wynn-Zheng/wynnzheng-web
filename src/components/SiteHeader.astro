@@ -1,0 +1,110 @@
+---
+import { site } from '../data/site';
+---
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="/">
+      <span class="brand__cn">{site.name}</span>
+      <span class="brand__en">{site.nameEn}</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#about" data-nav-link>关于</a>
+      <a href="#services" data-nav-link>服务</a>
+      <a href="#works" data-nav-link>作品</a>
+      <a href="#process" data-nav-link>流程</a>
+      <a class="nav__cta" href="#contact" data-nav-link>联系合作</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    will-change: transform;
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: var(--header-height);
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    text-decoration: none;
+  }
+
+  .brand__cn {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+  }
+
+  .brand__en {
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.35rem 1.1rem;
+  }
+
+  .nav a {
+    text-decoration: none;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+
+  .nav a:hover,
+  .nav a.is-active {
+    color: var(--ink);
+  }
+
+  .nav a.is-active {
+    position: relative;
+  }
+
+  .nav a.is-active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.2rem;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .nav__cta {
+    color: var(--accent) !important;
+    font-weight: 600 !important;
+  }
+
+  @media (max-width: 640px) {
+    .brand__en {
+      display: none;
+    }
+
+    .nav a:not(.nav__cta) {
+      display: none;
+    }
+  }
+</style>

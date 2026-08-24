@@ -1,0 +1,44 @@
+# 妄言工作室官网
+
+独立仓库，与个人站 `nashida-space`（`wynnzheng.icu`）分离。
+
+- **品牌**：妄言工作室（WynnZheng Studio）
+- **计划域名**：`https://web.wynnzheng.icu`
+- **技术**：Astro（静态导出，服务器无需 PM2）
+
+## 本地开发
+
+需要 Node.js ≥ 22.12。可用本仓库脚本（会调用个站目录下的便携 Node）：
+
+- 双击 **`start-dev.bat`**
+- 或：`powershell -ExecutionPolicy Bypass -File .\start-dev.ps1`
+
+也可手动：
+
+```bash
+npm install
+npm run dev
+```
+
+若 PowerShell 报禁止运行 `npm.ps1`，请用 `npm.cmd run dev`，或直接双击 `start-dev.bat`。
+## 构建与部署
+
+本地一键构建（Windows）：双击 **`打包.bat`**，或：
+
+```bash
+powershell -ExecutionPolicy Bypass -File .\pack-upload.ps1
+```
+
+产物在项目里的 **`dist/`**。把 `dist/` **里面的文件**上传到宝塔站点根目录即可（例如 `/www/wwwroot/web.wynnzheng.icu/`）。  
+可选：`.\pack-upload.ps1 -Zip` 多打一个 zip，方便拖进宝塔解压。
+
+服务器上**不用**再跑 Node / PM2；纯静态。
+## 修改联系方式与文案
+
+编辑 `src/data/site.ts`（邮箱、GitHub、微信、QQ、案例链接等）。
+
+更完整的「改什么去哪个文件」说明见 **[docs/编辑指南.md](docs/编辑指南.md)**。
+
+## 与个站关系
+
+个站 `https://wynnzheng.icu` 仅作为「作品」案例外链，业务与数据库互不影响。

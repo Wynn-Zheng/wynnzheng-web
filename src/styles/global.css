@@ -1,0 +1,210 @@
+@import url('https://fonts.bunny.net/css?family=fraunces:500,600|source-sans-3:400,500,600&display=swap');
+
+:root {
+  --bg: #f4f1ec;
+  --bg-elevated: #fffcf7;
+  --ink: #161410;
+  --ink-muted: #5c574e;
+  --line: #d9d2c6;
+  --accent: #1f4d3a;
+  --accent-soft: #e4eee8;
+  --max: 68rem;
+  --content-inset: clamp(1.5rem, 6vw, 3.5rem);
+  --header-height: 4rem;
+  --font-display: 'Fraunces', 'Songti SC', 'SimSun', serif;
+  --font-body: 'Source Sans 3', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --radius: 2px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header-height);
+}
+
+html.motion-enhanced {
+  scroll-behavior: auto;
+  scrollbar-width: none;
+}
+
+html.motion-enhanced::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  html.motion-enhanced {
+    scrollbar-width: auto;
+  }
+
+  html.motion-enhanced::-webkit-scrollbar {
+    display: initial;
+  }
+}
+
+html.motion-enhanced [data-reveal] {
+  will-change: transform, opacity;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse 80% 50% at 100% -10%, #e8ebe4 0%, transparent 55%),
+    radial-gradient(ellipse 60% 40% at -10% 30%, #ebe6dc 0%, transparent 50%),
+    var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.page-main,
+.site-header,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: min(100%, var(--max));
+  margin-inline: auto;
+  padding-inline: var(--content-inset);
+}
+
+/* 模块统一结构：标题 + 内容区，与「怎么合作」一致 */
+.module {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 3vh, 1.75rem);
+  width: 100%;
+}
+
+.module__panel {
+  padding: 1.35rem 1.25rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.section {
+  padding: clamp(3.5rem, 8vh, 5rem) 0;
+}
+
+.section--flow {
+  padding-bottom: clamp(2.5rem, 6vh, 3.5rem);
+}
+
+/* 全屏模块：至少占满一屏、内容垂直居中（无 scroll-snap，避免滚动阻力） */
+.snap-section {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  min-height: 100dvh;
+  padding-block: clamp(2.5rem, 7vh, 4.5rem);
+}
+
+.snap-section--tint {
+  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+  border-block: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.section__head {
+  max-width: 40rem;
+  margin-bottom: 0;
+}
+
+.section__head h2 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.section__head p {
+  margin: 0;
+  color: var(--ink-muted);
+  line-height: 1.6;
+}
+
+.surface {
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.65rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: #f7faf8;
+}
+
+.btn--primary:hover {
+  background: #16382b;
+}
+
+.btn--ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.btn--ghost:hover {
+  border-color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

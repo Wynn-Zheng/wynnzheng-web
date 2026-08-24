@@ -1,0 +1,9 @@
+{
+  "title": "妄言的小站 · 虚空终端",
+  "type": "自研作品",
+  "summary": "个人全栈站：博客、云盘、实验室与管理后台。前后端分离，含登录、文件与内容审核等完整能力，可在线访问体验。",
+  "url": "https://wynnzheng.icu",
+  "tags": ["Vue 3", "NestJS", "PostgreSQL", "云盘", "内容审核"],
+  "order": 1,
+  "cover": "cover.png"
+}
