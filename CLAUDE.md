@@ -1,16 +1,29 @@
 ## Development
 
-When starting the dev server, use background mode:
+本地开发（与 `README.md`、`start-dev.ps1` 一致）：
 
+```bash
+npm install
+npm run dev
 ```
+
+Windows 可双击 `start-dev.bat`，或使用个站目录下的便携 Node（见 `start-dev.ps1`）。
+
+可选：Astro 后台模式（若环境支持）：
+
+```bash
 astro dev --background
 ```
 
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+管理：`astro dev stop`、`astro dev status`、`astro dev logs`。
 
 ## Documentation
 
-Full documentation: https://docs.astro.build
+仓库文档索引：[docs/README.md](docs/README.md)
+
+作品集执行计划：[docs/作品集模块优化方案.md](docs/作品集模块优化方案.md)（V6，以 Astro + `public/cases/` 为准）
+
+Full Astro documentation: https://docs.astro.build
 
 Consult these guides before working on related tasks:
 
