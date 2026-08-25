@@ -1,5 +1,5 @@
 /** Site-owned motion preference — ignores OS `prefers-reduced-motion`. */
-export const REDUCE_MOTION_STORAGE_KEY = 'wz-reduce-motion';
+const REDUCE_MOTION_STORAGE_KEY = 'wz-reduce-motion';
 
 export function shouldEnableMotion(): boolean {
   if (typeof window === 'undefined') return true;

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 export interface CaseHighlight {
@@ -86,7 +86,10 @@ function caseRoot(slug: string): string {
 
 function resolveCaseAsset(slug: string, filename: string): string | undefined {
   const filePath = join(caseRoot(slug), filename);
-  return existsSync(filePath) ? `/cases/${slug}/${filename}` : undefined;
+  if (!existsSync(filePath)) return undefined;
+  // 用 mtime 做版本号，换图后手机/微信缓存也会拉新文件
+  const ver = Math.floor(statSync(filePath).mtimeMs);
+  return `/cases/${slug}/${filename}?v=${ver}`;
 }
 
 function parseCaseJson(slug: string, raw: CaseJson): CaseItem {
@@ -129,6 +132,13 @@ function parseCaseDetail(slug: string, raw: CaseJson): CaseDetail {
     priceHint: raw.priceHint,
     lastUpdated: raw.lastUpdated,
   };
+}
+
+/** 根据仓库链接显示平台名称（GitHub / Gitee 等） */
+export function getRepoLabel(url: string): string {
+  if (url.includes('gitee.com')) return 'Gitee';
+  if (url.includes('github.com')) return 'GitHub';
+  return '代码仓库';
 }
 
 /** 读取 public/cases/ 下各子文件夹的 case.json，构建时自动收录 */

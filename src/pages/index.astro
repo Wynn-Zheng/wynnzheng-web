@@ -1,35 +1,56 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FaqAccordion from '../components/FaqAccordion.astro';
-import WorkCard from '../components/WorkCard.astro';
+import WorkMini from '../components/WorkMini.astro';
 import { site, services, processSteps, cooperation, sections } from '../data/site';
 import { getCases } from '../utils/cases';
+import { buildAllDeck, buildFeaturedDeck } from '../utils/work-deck';
 
 const cases = getCases();
 const { about } = site;
+const featuredDeck = buildFeaturedDeck(cases, 3);
+const allDeck = buildAllDeck(cases);
 ---
 
 <BaseLayout>
   <section class="hero snap-section" data-ppt-snap>
     <div class="wrap module">
-      <div class="hero__grid">
-        <div class="hero__copy">
-          <p class="eyebrow" data-reveal="hero-item">{site.hero.eyebrow}</p>
-          <h1 data-reveal="hero-item">{site.name}</h1>
-          <p class="hero__tagline" data-reveal="hero-item">{site.tagline}</p>
-          <p class="hero__lead" data-reveal="hero-item">{site.hero.lead}</p>
-          <div class="hero__actions" data-reveal="hero-item">
-            <a class="btn btn--primary" href="#contact">联系合作</a>
-            <a class="btn btn--ghost" href="#works">查看作品</a>
+        <div class:list={['hero__grid', featuredDeck.length === 0 && 'hero__grid--solo']}>
+          <div class="hero__copy">
+            <p class="eyebrow" data-reveal="hero-item">{site.hero.eyebrow}</p>
+            <h1 data-reveal="hero-item">{site.name}</h1>
+            <p class="hero__tagline" data-reveal="hero-item">{site.tagline}</p>
+            <p class="hero__lead" data-reveal="hero-item">{site.hero.lead}</p>
+            <div class="hero__actions" data-reveal="hero-item">
+              <a class="btn btn--primary" href="#contact">联系合作</a>
+              <a class="btn btn--ghost" href="#works">查看作品</a>
+            </div>
           </div>
+          {
+            featuredDeck.length > 0 ? (
+              <div class="hero__slot">
+                <p class="hero__slot-hint">{site.hero.featuredLabel} · 悬停可预览</p>
+                <div class="hero-cards" data-hero-cards aria-label="代表作品">
+                  {
+                    featuredDeck.map((card) => (
+                      <WorkMini
+                        title={card.title}
+                        subtitle={card.subtitle}
+                        type={card.type}
+                        cover={card.cover}
+                        href={card.href}
+                        useCases={card.useCases}
+                        placeholder={card.placeholder}
+                        index={card.index}
+                        variant="hero"
+                      />
+                    ))
+                  }
+                </div>
+              </div>
+            ) : null
+          }
         </div>
-        <aside class="hero__panel surface module__panel" aria-label="工作室要点" data-reveal="hero-item">
-          <p class="hero__panel-label">{site.hero.panelLabel}</p>
-          <ul>
-            {site.hero.panelPoints.map((point) => <li>{point}</li>)}
-          </ul>
-        </aside>
-      </div>
     </div>
   </section>
 
@@ -39,14 +60,52 @@ const { about } = site;
         <p class="eyebrow">{sections.about.eyebrow}</p>
         <h2>{sections.about.title}</h2>
       </div>
-      <div class="about__body surface module__panel" data-reveal="panel">
-        <p class="about__name">{about.name} · {about.role}</p>
-        {about.paragraphs.map((p) => <p>{p}</p>)}
+      <div class="about__grid">
+        <div class="about__body surface module__panel" data-reveal="panel">
+          <p class="about__name">{about.name} · {about.role}</p>
+          {about.paragraphs.map((p) => <p>{p}</p>)}
+        </div>
+        <aside class="about__principles surface module__panel" aria-label={about.principlesLabel} data-reveal="panel">
+          <p class="about__principles-label">{about.principlesLabel}</p>
+          <ul>
+            {about.principles.map((point) => <li>{point}</li>)}
+          </ul>
+        </aside>
       </div>
     </div>
   </section>
 
-  <section id="services" class="snap-section" data-ppt-snap>
+  <section id="works" class="snap-section" data-ppt-snap>
+    <div class="wrap module">
+      <div class="section__head" data-reveal="head">
+        <p class="eyebrow">{sections.works.eyebrow}</p>
+        <h2>{sections.works.title}</h2>
+        <p>{sections.works.lead}</p>
+      </div>
+      <div class="works-stage">
+        <div class="works-cards" data-works-cards aria-label="全部作品">
+          {
+            allDeck.map((card) => (
+              <WorkMini
+                title={card.title}
+                subtitle={card.subtitle}
+                type={card.type}
+                cover={card.cover}
+                href={card.href}
+                useCases={card.useCases}
+                placeholder={card.placeholder}
+                index={card.index}
+                variant="works"
+              />
+            ))
+          }
+        </div>
+        <p class="works-rail-hint" aria-hidden="true">左右滑动查看更多</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="snap-section snap-section--tint" data-ppt-snap>
     <div class="wrap module">
       <div class="section__head" data-reveal="head">
         <p class="eyebrow">{sections.services.eyebrow}</p>
@@ -62,21 +121,6 @@ const { about } = site;
             </article>
           ))
         }
-      </div>
-    </div>
-  </section>
-
-  <section id="works" class="snap-section snap-section--tint" data-ppt-snap>
-    <div class="wrap module">
-      <div class="section__head" data-reveal="head">
-        <p class="eyebrow">{sections.works.eyebrow}</p>
-        <h2>{sections.works.title}</h2>
-        <p>{sections.works.lead}</p>
-      </div>
-      <div class="works-grid">
-        {cases.map((item) => (
-          <WorkCard item={item} />
-        ))}
       </div>
     </div>
   </section>
@@ -150,14 +194,19 @@ const { about } = site;
 <style>
   .hero__grid {
     display: grid;
-    gap: 1.25rem;
-    align-items: stretch;
+    gap: 1.5rem;
+    align-items: center;
   }
 
   @media (min-width: 900px) {
     .hero__grid {
-      grid-template-columns: 1.3fr 0.7fr;
-      gap: 1.25rem;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.5rem;
+    }
+
+    .hero__grid--solo {
+      grid-template-columns: 1fr;
+      max-width: 40rem;
     }
   }
 
@@ -192,37 +241,141 @@ const { about } = site;
     gap: 0.75rem;
   }
 
-  .hero__panel {
-    height: 100%;
+  .hero__slot {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.75rem;
+    min-height: 18rem;
   }
 
-  .hero__panel-label {
-    margin: 0 0 0.9rem;
+  .hero__slot-hint {
+    margin: 0;
     font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--accent);
+    opacity: 0.85;
   }
 
-  .hero__panel ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 0.75rem;
+  .works-rail-hint {
+    display: none;
   }
 
-  .hero__panel li {
-    padding-left: 1rem;
-    border-left: 2px solid var(--accent);
-    color: var(--ink-muted);
-    font-size: 0.9375rem;
-    line-height: 1.5;
+  .hero-cards,
+  .works-cards {
+    position: relative;
+    width: 200px;
+    height: 288px;
   }
 
-  .about__body {
+  .works-stage {
+    position: relative;
     width: 100%;
+    min-height: 22rem;
+    display: grid;
+    place-items: center;
+  }
+
+  .works-cards {
+    width: 240px;
+    height: 330px;
+  }
+
+  /* 窄屏：不展示 Hero 代表作（与作品区重复）；作品区横向滑动 */
+  @media (max-width: 900px) {
+    .hero__slot {
+      display: none;
+    }
+
+    .works-rail-hint {
+      display: block;
+      margin: 0.65rem 0 0;
+      padding-inline: var(--content-inset);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    .works-stage {
+      min-height: 0;
+      display: block;
+      width: calc(100% + 2 * var(--content-inset));
+      margin-inline: calc(-1 * var(--content-inset));
+      place-items: unset;
+    }
+
+    .works-cards {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 0.75rem;
+      width: 100%;
+      height: auto;
+      overflow-x: auto;
+      overflow-y: hidden;
+      /* proximity：竖滑更不易被强制吸附卡住；仍有居中停靠感 */
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: max(var(--content-inset), 8vw);
+      padding: 0.45rem var(--content-inset) 0.35rem;
+      padding-right: max(var(--content-inset), 12vw);
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+
+    .works-cards::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* 手机轨道：入场后由 works-rail-mobile 清 inline，再用此类做居中强调 */
+    .works-cards--rail [data-works-card] {
+      transition:
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.35s ease,
+        box-shadow 0.35s ease,
+        border-color 0.35s ease;
+      opacity: 0.72;
+      transform: scale(0.96);
+    }
+
+    .works-cards--rail [data-works-card].is-rail-active {
+      opacity: 1;
+      transform: scale(1);
+      border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+      box-shadow:
+        0 1px 0 color-mix(in srgb, var(--bg-elevated) 70%, transparent),
+        0 14px 28px color-mix(in srgb, var(--ink) 14%, transparent);
+    }
+
+    :global(html.reduce-motion) .works-cards--rail [data-works-card],
+    :global(html.reduce-motion) .works-cards--rail [data-works-card].is-rail-active {
+      transition: none;
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  .about__grid {
+    display: grid;
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  @media (min-width: 900px) {
+    .about__grid {
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 1.15rem;
+    }
+  }
+
+  .about__body,
+  .about__principles {
+    height: 100%;
   }
 
   .about__name {
@@ -241,6 +394,31 @@ const { about } = site;
 
   .about__body p:last-child {
     margin-bottom: 0;
+  }
+
+  .about__principles-label {
+    margin: 0 0 0.9rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .about__principles ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .about__principles li {
+    padding-left: 1rem;
+    border-left: 2px solid var(--accent);
+    color: var(--ink-muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
   }
 
   .cards {
@@ -272,17 +450,6 @@ const { about } = site;
     color: var(--ink-muted);
     font-size: 0.9rem;
     line-height: 1.6;
-  }
-
-  .works-grid {
-    display: grid;
-    gap: 1rem;
-  }
-
-  @media (min-width: 860px) {
-    .works-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 
   .steps {

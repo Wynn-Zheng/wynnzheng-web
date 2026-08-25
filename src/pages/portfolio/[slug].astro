@@ -7,6 +7,7 @@ import {
   getCaseBySlug,
   getCaseDetailSlugs,
   getCaseDetailNeighbors,
+  getRepoLabel,
 } from '../../utils/cases';
 
 export function getStaticPaths() {
@@ -55,7 +56,7 @@ const pageDescription = item.subtitle ?? item.summary;
           {
             item.githubUrl && (
               <a class="btn btn--ghost" href={item.githubUrl} target="_blank" rel="noopener noreferrer">
-                GitHub
+                {getRepoLabel(item.githubUrl)}
               </a>
             )
           }
@@ -331,9 +332,15 @@ const pageDescription = item.subtitle ?? item.summary;
   }
 
   .case-hero__tags li {
-    padding: 0.15rem 0.45rem;
+    display: inline-grid;
+    place-items: center;
+    min-block-size: 1.5rem;
+    padding-inline: 0.5rem;
     border: 1px solid var(--line);
     font-size: 0.75rem;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
     color: var(--ink-muted);
     background: var(--bg);
   }
@@ -354,9 +361,10 @@ const pageDescription = item.subtitle ?? item.summary;
   .case-hero__media img {
     width: 100%;
     display: block;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    object-position: top;
+    aspect-ratio: 21 / 10;
+    object-fit: contain;
+    object-position: center top;
+    background: color-mix(in srgb, var(--ink) 5%, var(--bg));
   }
 
   .case-hero__placeholder {
@@ -509,8 +517,9 @@ const pageDescription = item.subtitle ?? item.summary;
     height: 100%;
     min-height: 9rem;
     display: block;
-    object-fit: cover;
-    object-position: top;
+    object-fit: contain;
+    object-position: center top;
+    background: color-mix(in srgb, var(--ink) 5%, var(--bg));
   }
 
   .case-highlight__body {

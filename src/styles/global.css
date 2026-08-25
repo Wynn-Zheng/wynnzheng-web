@@ -111,14 +111,6 @@ a {
   color: var(--accent);
 }
 
-.section {
-  padding: clamp(3.5rem, 8vh, 5rem) 0;
-}
-
-.section--flow {
-  padding-bottom: clamp(2.5rem, 6vh, 3.5rem);
-}
-
 /* 全屏模块：可视窗口 = 视口减去常驻顶栏；PPT 吸附由 lenis/snap 负责（非 CSS scroll-snap） */
 .snap-section {
   box-sizing: border-box;

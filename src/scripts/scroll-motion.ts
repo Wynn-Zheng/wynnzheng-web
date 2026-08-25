@@ -9,6 +9,8 @@ import {
 import { markMotionReady, shouldEnableMotion } from './motion-preference';
 import { destroyPageSnap, navigateToHashTarget, setupPageSnap } from './page-snap';
 import { setupScrollPath } from './scroll-path';
+import { destroyDeckMotion, setupDeckMotion } from './deck-motion';
+import { destroyWorksRailMobile, setupWorksRailMobile } from './works-rail-mobile';
 
 /**
  * 动效调参（改这里即可，无需动别处）
@@ -19,14 +21,16 @@ import { setupScrollPath } from './scroll-path';
  *   更早：'top 85%'  更晚：'top 55%' 或 'top center'
  * REVEAL_ZONE.end    — 多晚开始「消失」：数值越大 = 越晚淡出
  *   例：'bottom 35%' 表示元素底部离开视口上方 35% 线才隐藏
+ * DETAIL_REVEAL_ZONE — 仅 `.case-detail` 详情页：更早入场 + 只播一次（不影响首页 PPT）
  *
  * PPT_REVEAL_HOLD    — 切屏后多久开始播模块内入场（等吸附落地）
  * PPT_REVEAL_STAGGER — 模块内元素依次出现的间隔（秒）
  *
- * HEADER_AUTO_HIDE   — true：桌面端下滚收起顶栏；false：顶栏常驻（当前）
+ * HEADER_AUTO_HIDE — 开关：true 桌面下滚收顶栏；false 常驻（当前）
+ * data-reveal-zone="persist" — 可选：元素只入场不淡出（模板未用时可忽略）
  *
  * 首页桌面 PPT 翻页 — page-snap.ts（lenis/snap lock）；详情页 / 手机不启用
- * data-reveal-zone="persist"（可选）— 只播一次入场、不淡出；当前首页未使用
+ * 作品卡切屏动画 — deck-motion.ts（Hero / Works 两套独立）
  */
 const REVEAL_FROM = { opacity: 0, y: 32 };
 const REVEAL_IN = {
@@ -45,6 +49,12 @@ const REVEAL_OUT = {
 const REVEAL_ZONE = {
   start: 'top 68%',
   end: 'bottom 32%',
+} as const;
+
+/** 详情页：更早入场（刚进视口就播），且只播一次不淡出，避免「滑到中间才出现 / 下面空一截」 */
+const DETAIL_REVEAL_ZONE = {
+  start: 'top 92%',
+  end: 'bottom top',
 } as const;
 
 /** 切屏落地后再开始逐个入场，避免「整屏一下子全出来」 */
@@ -95,17 +105,20 @@ export function initScrollMotion(): void {
 
   setupScrollPath();
   setupBidirectionalReveals();
-  setupWorkParallax();
   setupNavSpy();
   if (HEADER_AUTO_HIDE) {
     setupHeaderAutoHide(lenis);
   }
   setupPageSnap(lenis);
+  setupDeckMotion();
+  setupWorksRailMobile();
   setupAnchorLinks();
 
   window.addEventListener('beforeunload', () => {
     gsap.ticker.remove(ticker);
     ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+    destroyWorksRailMobile();
+    destroyDeckMotion();
     destroyPageSnap();
     destroyLenis();
   });
@@ -187,6 +200,12 @@ function setupBidirectionalReveals(): void {
     if (trigger.progress >= 1 && isElementInView(element)) {
       trigger.kill();
       playRevealIn(element, { once: true });
+      return;
+    }
+
+    // 详情页：首屏附近已进视口的块立即入场（不依赖 PPT 区间）
+    if (persist && isElementNearView(element)) {
+      playRevealIn(element, { once: true });
     }
   });
 }
@@ -195,6 +214,13 @@ function isElementInView(element: HTMLElement): boolean {
   const rect = element.getBoundingClientRect();
   const viewH = window.innerHeight || document.documentElement.clientHeight;
   return rect.bottom > 0 && rect.top < viewH;
+}
+
+/** 详情页首屏：略低于视口下沿也算「该出现了」，避免手机要再滑一点才触发 */
+function isElementNearView(element: HTMLElement): boolean {
+  const rect = element.getBoundingClientRect();
+  const viewH = window.innerHeight || document.documentElement.clientHeight;
+  return rect.bottom > 0 && rect.top < viewH * 1.05;
 }
 
 function bindPptSectionReveal(section: HTMLElement, items: HTMLElement[]): void {
@@ -257,11 +283,14 @@ function bindRevealTrigger(element: HTMLElement): {
   element: HTMLElement;
   persist: boolean;
 } {
-  const persist = isPersistElement(element);
+  const inCaseDetail = Boolean(element.closest('.case-detail'));
+  // 详情页默认 persist：读长文时不来回淡出；首页仍双向进出
+  const persist = isPersistElement(element) || inCaseDetail;
+  const zone = inCaseDetail ? DETAIL_REVEAL_ZONE : REVEAL_ZONE;
 
   const trigger = ScrollTrigger.create({
     trigger: element,
-    ...REVEAL_ZONE,
+    ...zone,
     onToggle: ({ isActive }) => {
       if (isActive) {
         playRevealIn(element, { once: persist });
@@ -275,28 +304,6 @@ function bindRevealTrigger(element: HTMLElement): {
   });
 
   return { trigger, element, persist };
-}
-
-function setupWorkParallax(): void {
-  gsap.utils.toArray<HTMLElement>('[data-reveal="media"]').forEach((media) => {
-    const image = media.querySelector('img');
-    if (!image) return;
-
-    gsap.fromTo(
-      image,
-      { yPercent: 6 },
-      {
-        yPercent: -6,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: media.closest('.work') ?? media,
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 0.8,
-        },
-      },
-    );
-  });
 }
 
 function setupNavSpy(): void {

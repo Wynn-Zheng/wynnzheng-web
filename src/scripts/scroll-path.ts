@@ -8,8 +8,8 @@ const PATH_CENTER_X = 200;
 const FALLBACK_SECTION_SELECTORS = [
   '.hero',
   '#about',
-  '#services',
   '#works',
+  '#services',
   '#process',
   '#cooperation',
   '#faq',

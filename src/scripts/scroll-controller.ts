@@ -26,22 +26,16 @@ export function getHeaderOffset(): number {
   return Number.isFinite(resolved) && resolved > 0 ? resolved : 64;
 }
 
-export function scrollToTarget(target: HTMLElement, options?: { immediate?: boolean }): void {
+export function scrollToTarget(target: HTMLElement): void {
   const offset = -getHeaderOffset();
 
   if (lenis) {
-    lenis.scrollTo(target, {
-      offset,
-      immediate: options?.immediate,
-    });
+    lenis.scrollTo(target, { offset });
     return;
   }
 
   const top = target.getBoundingClientRect().top + window.scrollY + offset;
-  window.scrollTo({
-    top,
-    behavior: options?.immediate ? 'auto' : 'smooth',
-  });
+  window.scrollTo({ top, behavior: 'smooth' });
 }
 
 export function destroyLenis(): void {

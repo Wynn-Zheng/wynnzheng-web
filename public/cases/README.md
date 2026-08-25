@@ -66,7 +66,7 @@ public/cases/
 }
 ```
 
-没有 `cover.png` 时，页面上会显示「截图待补充」——**上线前应补齐**。
+没有 `cover.png` 时，页面上会显示「截图待补充」——**上线前应补齐**。详情亮点若在 JSON 里写了 `image`，请把对应文件放进同一案例文件夹，否则只显示文字。
 
 ---
 
@@ -79,6 +79,8 @@ public/cases/
 
 改完后本地 `npm run dev` 或重新构建即可看到新案例。
 
+**手机端**：首页 Hero **不展示**代表作卡（与作品区重复）；作品区为横向滑动。桌面端 Hero 仍显示代表作。
+
 ---
 
 ## 与 V5 计划差异
@@ -88,3 +90,4 @@ public/cases/
 | `src/data/portfolio.ts` | `public/cases/*/case.json` | 不迁移，扩展 json |
 | 5 个项目同时维护 | 2 个案例 | 渐进增加 |
 | 附录 React+MySQL | case.json 为 Vue+NestJS+PG | **以 case.json 为准** |
+| 详情页未做 | `/portfolio/[slug]` 已上线 | Phase 1 ✅ |

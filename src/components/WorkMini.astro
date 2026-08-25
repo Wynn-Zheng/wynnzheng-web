@@ -1,0 +1,283 @@
+---
+interface Props {
+  title: string;
+  subtitle?: string;
+  type?: string;
+  cover?: string;
+  href?: string;
+  useCases?: string[];
+  placeholder?: boolean;
+  index: string;
+  /** hero = 代表作小卡；works = 作品区大卡 */
+  variant?: 'hero' | 'works';
+}
+
+const {
+  title,
+  subtitle,
+  type,
+  cover,
+  href,
+  useCases,
+  placeholder = false,
+  index,
+  variant = 'hero',
+} = Astro.props;
+
+const isWorks = variant === 'works';
+const isLink = !placeholder && Boolean(href);
+const tags = !placeholder && useCases?.length ? useCases.slice(0, 3) : [];
+const Tag = isLink ? 'a' : 'div';
+---
+
+<Tag
+  class:list={['work-mini', isWorks && 'work-mini--works', placeholder && 'work-mini--placeholder']}
+  data-hero-card={isWorks ? undefined : true}
+  data-works-card={isWorks ? true : undefined}
+  href={isLink ? href : undefined}
+  aria-label={placeholder ? title : undefined}
+>
+  <span class="work-mini__index">{index}</span>
+  {type && !placeholder ? <span class="work-mini__type">{type}</span> : null}
+  <div class="work-mini__media" aria-hidden={placeholder ? 'true' : undefined}>
+    {
+      cover && !placeholder ? (
+        <img src={cover} alt="" loading="lazy" decoding="async" />
+      ) : (
+        <span>封面待补充</span>
+      )
+    }
+  </div>
+  <span class="work-mini__title">{title}</span>
+  {subtitle ? <span class="work-mini__sub">{subtitle}</span> : null}
+  {
+    tags.length > 0 ? (
+      <ul class="work-mini__cases" aria-label="适用场景">
+        {tags.map((label) => (
+          <li>{label}</li>
+        ))}
+      </ul>
+    ) : null
+  }
+  {isLink ? <span class="work-mini__cue">查看详情</span> : null}
+</Tag>
+
+<style>
+  .work-mini {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 200px;
+    height: 288px;
+    margin: -144px 0 0 -100px;
+    display: grid;
+    grid-template-rows: auto auto auto auto auto auto auto;
+    gap: 0.28rem;
+    padding: 0.7rem 0.75rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg-elevated);
+    box-shadow:
+      0 1px 0 color-mix(in srgb, var(--bg-elevated) 70%, transparent),
+      0 16px 32px color-mix(in srgb, var(--ink) 12%, transparent);
+    color: inherit;
+    text-decoration: none;
+    overflow: hidden;
+    cursor: pointer;
+    transition:
+      box-shadow 0.35s ease,
+      border-color 0.35s ease;
+    will-change: transform;
+  }
+
+  .work-mini.is-hot {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+    box-shadow:
+      0 1px 0 color-mix(in srgb, var(--bg-elevated) 70%, transparent),
+      0 8px 18px color-mix(in srgb, var(--ink) 8%, transparent),
+      0 28px 48px color-mix(in srgb, var(--ink) 18%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+
+  .work-mini:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+    outline-offset: 3px;
+  }
+
+  .work-mini--works {
+    width: 240px;
+    height: 330px;
+    margin: -165px 0 0 -120px;
+  }
+
+  .work-mini__index {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .work-mini__type {
+    justify-self: start;
+    display: inline-grid;
+    place-items: center;
+    min-block-size: 1.35rem;
+    padding-inline: 0.45rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+    border-radius: 999px;
+    font-size: 0.65rem;
+    line-height: 1;
+    text-align: center;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
+  }
+
+  .work-mini__media {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 21 / 10;
+    min-height: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--ink) 6%, var(--bg));
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+    overflow: hidden;
+  }
+
+  .work-mini__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center top;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .work-mini:hover .work-mini__media img,
+  .work-mini:focus-visible .work-mini__media img,
+  .work-mini.is-hot .work-mini__media img {
+    transform: scale(1.03);
+  }
+
+  .work-mini__title {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .work-mini__sub {
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .work-mini__cases {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .work-mini__cases li {
+    display: inline-grid;
+    place-items: center;
+    min-block-size: 1.35rem;
+    padding-inline: 0.4rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    font-size: 0.65rem;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--ink-muted);
+    transition:
+      border-color 0.25s ease,
+      color 0.25s ease,
+      background 0.25s ease;
+  }
+
+  .work-mini__cue {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 0.28s ease,
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .work-mini__cue::after {
+    content: ' →';
+    letter-spacing: 0;
+  }
+
+  .work-mini:hover .work-mini__cue,
+  .work-mini:focus-visible .work-mini__cue,
+  .work-mini.is-hot .work-mini__cue {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .work-mini.is-hot .work-mini__cases li {
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+    color: color-mix(in srgb, var(--accent) 55%, var(--ink-muted));
+    background: color-mix(in srgb, var(--accent-soft) 45%, transparent);
+  }
+
+  .work-mini--placeholder {
+    background: color-mix(in srgb, var(--bg-elevated) 70%, var(--line));
+  }
+
+  @media (max-width: 900px) {
+    .work-mini,
+    .work-mini--works {
+      position: relative;
+      left: auto;
+      top: auto;
+      margin: 0;
+      flex: 0 0 auto;
+      width: min(85vw, 280px);
+      height: auto;
+      min-height: 300px;
+      /* 不设 !important，以便轨道 is-rail-active 做透明度/缩放 */
+      will-change: transform;
+      scroll-snap-align: center;
+      scroll-snap-stop: normal;
+    }
+
+    .work-mini--works {
+      width: min(88vw, 300px);
+      min-height: 320px;
+    }
+
+    .work-mini__media {
+      aspect-ratio: 21 / 10;
+      min-height: 0;
+    }
+
+    /* 触屏无悬停：详情提示常显 */
+    .work-mini__cue {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  :global(html.reduce-motion) .work-mini__media img,
+  :global(html.reduce-motion) .work-mini__cue {
+    transition: none;
+  }
+</style>

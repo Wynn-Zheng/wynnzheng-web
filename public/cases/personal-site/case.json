@@ -1,6 +1,6 @@
 {
-  "title": "妄言的小站 · 虚空终端",
-  "subtitle": "个人品牌全栈站：博客、云盘与管理后台",
+  "title": "个人全栈站 · 博客与云盘",
+  "subtitle": "个人品牌站：内容发布、文件分享与管理后台",
   "type": "自研作品",
   "summary": "独立开发并长期运营的个人全栈站，集成博客、云盘、实验室与管理后台。前后端分离，含用户体系、文件管理与内容审核，可在线完整体验。",
   "useCases": ["个人品牌", "技术博客", "文件分享"],
@@ -9,7 +9,7 @@
   "order": 1,
   "cover": "cover.png",
   "hasDetailPage": true,
-  "githubUrl": "https://github.com/wynnzheng",
+  "githubUrl": "https://gitee.com/wynn-zheng/nashida-space",
   "duration": "持续迭代（首版约 2 周上线）",
   "role": "全栈独立开发",
   "deliverable": "前台门户 + 管理后台 + 云盘模块",

@@ -1,5 +1,9 @@
 ---
 import { site } from '../data/site';
+
+/** 首页用页内锚点（Lenis / PPT）；详情等其它页跳回首页对应屏 */
+const onHome = Astro.url.pathname === '/' || Astro.url.pathname === '';
+const nav = (id: string) => (onHome ? `#${id}` : `/#${id}`);
 ---
 
 <header class="site-header">
@@ -9,11 +13,11 @@ import { site } from '../data/site';
       <span class="brand__en">{site.nameEn}</span>
     </a>
     <nav class="nav" aria-label="主导航">
-      <a href="#about" data-nav-link>关于</a>
-      <a href="#services" data-nav-link>服务</a>
-      <a href="#works" data-nav-link>作品</a>
-      <a href="#process" data-nav-link>流程</a>
-      <a class="nav__cta" href="#contact" data-nav-link>联系合作</a>
+      <a href={nav('about')} data-nav-link>关于</a>
+      <a href={nav('works')} data-nav-link>作品</a>
+      <a href={nav('services')} data-nav-link>服务</a>
+      <a href={nav('process')} data-nav-link>流程</a>
+      <a class="nav__cta" href={nav('contact')} data-nav-link>联系合作</a>
     </nav>
   </div>
 </header>
@@ -80,11 +84,8 @@ import { site } from '../data/site';
 
   .nav a:hover,
   .nav a.is-active {
-    color: var(--ink);
-  }
-
-  .nav a.is-active {
     position: relative;
+    color: var(--ink);
   }
 
   .nav a.is-active::after {

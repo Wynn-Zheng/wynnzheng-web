@@ -64,21 +64,6 @@ function findSnapIndexForElement(element: HTMLElement): number {
   return anyIndex;
 }
 
-function findSnapIndexNearScroll(scrollY: number): number {
-  if (!points.length) return -1;
-
-  let best = 0;
-  let bestDist = Number.POSITIVE_INFINITY;
-  points.forEach((point, index) => {
-    const dist = Math.abs(point.value - scrollY);
-    if (dist < bestDist) {
-      bestDist = dist;
-      best = index;
-    }
-  });
-  return best;
-}
-
 /** 导航 / CTA：PPT 区内 goTo，区外（FAQ / 页脚）普通滚 */
 export function navigateToHashTarget(target: HTMLElement): void {
   if (!snap || !mq?.matches) {
@@ -200,8 +185,4 @@ export function destroyPageSnap(): void {
   onMqChange = null;
   onResize = null;
   lenisRef = null;
-}
-
-export function getPageSnapIndexNear(scrollY: number): number {
-  return findSnapIndexNearScroll(scrollY);
 }

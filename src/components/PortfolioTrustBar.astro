@@ -1,5 +1,6 @@
 ---
 import type { CaseDetail } from '../utils/cases';
+import { getRepoLabel } from '../utils/cases';
 
 interface Props {
   item: CaseDetail;
@@ -12,7 +13,11 @@ const lighthouse = trust?.lighthouse;
 const items: { label: string; value: string; href?: string }[] = [];
 
 if (githubUrl) {
-  items.push({ label: 'GitHub', value: '查看代码仓库与提交记录', href: githubUrl });
+  items.push({
+    label: getRepoLabel(githubUrl),
+    value: '查看代码仓库与提交记录',
+    href: githubUrl,
+  });
 }
 
 if (url && trust?.consoleWatermark) {
