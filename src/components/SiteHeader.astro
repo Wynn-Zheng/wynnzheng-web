@@ -26,22 +26,25 @@ import { site } from '../data/site';
     border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
     background: color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter: blur(10px);
-    will-change: transform;
   }
 
   .site-header__inner {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
     gap: 1.5rem;
+    width: 100%;
     min-height: var(--header-height);
   }
 
   .brand {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+    justify-self: start;
     gap: 0.1rem;
     text-decoration: none;
+    text-align: left;
   }
 
   .brand__cn {
@@ -64,6 +67,7 @@ import { site } from '../data/site';
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
+    justify-self: end;
     gap: 0.35rem 1.1rem;
   }
 

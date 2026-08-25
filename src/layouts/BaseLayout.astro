@@ -16,37 +16,60 @@ const {
   title = site.name,
   description = site.description,
   canonical = site.url,
-  ogImage = site.ogImage,
+  ogImage = site.share.ogImage,
 } = Astro.props;
 const fullTitle = title === site.name ? `${site.name} · ${site.nameEn}` : `${title} · ${site.name}`;
+const shareTitle = title === site.name ? site.share.title : fullTitle;
+const shareDescription = title === site.name ? site.share.description : description;
 const ogImageUrl = ogImage.startsWith('http') ? ogImage : new URL(ogImage, site.url).href;
+const ogImageType = ogImageUrl.endsWith('.jpg') || ogImageUrl.endsWith('.jpeg') ? 'image/jpeg' : 'image/png';
 ---
 
 <!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta itemprop="name" content={shareTitle} />
+    <meta itemprop="description" content={shareDescription} />
+    <meta itemprop="image" content={ogImageUrl} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:site_name" content={site.name} />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={shareTitle} />
+    <meta property="og:description" content={shareDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:secure_url" content={ogImageUrl} />
+    <meta property="og:image:type" content={ogImageType} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name} · ${site.tagline}`} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:title" content={shareTitle} />
+    <meta name="twitter:description" content={shareDescription} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{fullTitle}</title>
     <script is:inline>
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      (function () {
+        var reduced = false;
+        try {
+          reduced = localStorage.getItem('wz-reduce-motion') === '1';
+        } catch (e) {}
+        if (reduced) {
+          document.documentElement.classList.add('reduce-motion');
+          return;
+        }
         document.documentElement.classList.add('motion-enhanced');
-      }
+        setTimeout(function () {
+          if (document.documentElement.dataset.motionReady) return;
+          document.documentElement.classList.remove('motion-enhanced');
+        }, 4000);
+      })();
     </script>
     <style>
       html.motion-enhanced [data-reveal='head'],
@@ -66,10 +89,16 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : new URL(ogImage, site.
     </main>
     <SiteFooter />
     <script>
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        import('../scripts/scroll-motion').then(({ initScrollMotion }) => {
-          initScrollMotion();
-        });
+      import { shouldEnableMotion } from '../scripts/motion-preference';
+
+      if (shouldEnableMotion()) {
+        import('../scripts/scroll-motion')
+          .then(({ initScrollMotion }) => {
+            initScrollMotion();
+          })
+          .catch(() => {
+            document.documentElement.classList.remove('motion-enhanced');
+          });
       }
     </script>
   </body>

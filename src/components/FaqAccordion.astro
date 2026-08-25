@@ -1,5 +1,5 @@
 ---
-import { faq } from '../data/site';
+import { faq, sections } from '../data/site';
 
 const faqSchema = {
   '@context': 'https://schema.org',
@@ -15,16 +15,16 @@ const faqSchema = {
 };
 ---
 
-<section class="faq surface module__panel" aria-labelledby="faq-heading" data-reveal="panel">
-  <div class="section__head faq__head">
-    <p class="eyebrow">FAQ</p>
-    <h2 id="faq-heading">常见问题</h2>
-    <p>合作前可能会关心的几点，展开查看即可。</p>
+<section class="faq surface module__panel" aria-labelledby="faq-heading">
+  <div class="section__head faq__head" data-reveal="head">
+    <p class="eyebrow">{sections.faq.eyebrow}</p>
+    <h2 id="faq-heading">{sections.faq.title}</h2>
+    <p>{sections.faq.lead}</p>
   </div>
   <div class="faq__list">
     {
       faq.map((item) => (
-        <details class="faq__item">
+        <details class="faq__item" data-reveal="item">
           <summary>{item.question}</summary>
           <p>{item.answer}</p>
         </details>
@@ -37,7 +37,7 @@ const faqSchema = {
 
 <style>
   .faq {
-    margin-top: 1.25rem;
+    margin-top: 0;
     padding: 1.1rem 1.15rem 1.15rem;
   }
 

@@ -4,12 +4,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   destroyLenis,
   getHeaderOffset,
-  scrollToTarget,
   setLenis,
 } from './scroll-controller';
+import { markMotionReady, shouldEnableMotion } from './motion-preference';
+import { destroyPageSnap, navigateToHashTarget, setupPageSnap } from './page-snap';
 import { setupScrollPath } from './scroll-path';
-
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
 /**
  * 动效调参（改这里即可，无需动别处）
@@ -21,7 +20,13 @@ const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
  * REVEAL_ZONE.end    — 多晚开始「消失」：数值越大 = 越晚淡出
  *   例：'bottom 35%' 表示元素底部离开视口上方 35% 线才隐藏
  *
- * data-reveal-zone="persist"（#process）— 只播一次入场、不淡出，避免靠近页脚时反复触发
+ * PPT_REVEAL_HOLD    — 切屏后多久开始播模块内入场（等吸附落地）
+ * PPT_REVEAL_STAGGER — 模块内元素依次出现的间隔（秒）
+ *
+ * HEADER_AUTO_HIDE   — true：桌面端下滚收起顶栏；false：顶栏常驻（当前）
+ *
+ * 首页桌面 PPT 翻页 — page-snap.ts（lenis/snap lock）；详情页 / 手机不启用
+ * data-reveal-zone="persist"（可选）— 只播一次入场、不淡出；当前首页未使用
  */
 const REVEAL_FROM = { opacity: 0, y: 32 };
 const REVEAL_IN = {
@@ -42,6 +47,14 @@ const REVEAL_ZONE = {
   end: 'bottom 32%',
 } as const;
 
+/** 切屏落地后再开始逐个入场，避免「整屏一下子全出来」 */
+const PPT_REVEAL_HOLD = 0.28;
+/** 同一 PPT 模块内元素依次出现的间隔 */
+const PPT_REVEAL_STAGGER = 0.16;
+
+/** 下滚收起顶栏；改为 false 则顶栏常驻（当前） */
+const HEADER_AUTO_HIDE = false;
+
 type RevealState = 'hidden' | 'showing' | 'shown' | 'hiding';
 
 const revealStates = new WeakMap<HTMLElement, RevealState>();
@@ -50,13 +63,17 @@ let initialized = false;
 
 export function initScrollMotion(): void {
   if (initialized || typeof window === 'undefined') return;
-  if (window.matchMedia(REDUCED_MOTION).matches) return;
+  if (!shouldEnableMotion()) return;
 
   initialized = true;
+  markMotionReady();
 
   gsap.registerPlugin(ScrollTrigger);
 
-  gsap.set('[data-reveal="head"], [data-reveal="item"], [data-reveal="panel"]', REVEAL_FROM);
+  gsap.set(
+    '[data-reveal="head"], [data-reveal="item"], [data-reveal="panel"], [data-reveal="hero-item"]',
+    REVEAL_FROM,
+  );
 
   const lenis = new Lenis({
     duration: 1.15,
@@ -77,16 +94,19 @@ export function initScrollMotion(): void {
   gsap.ticker.lagSmoothing(0);
 
   setupScrollPath();
-  setupHeroIntro();
   setupBidirectionalReveals();
   setupWorkParallax();
   setupNavSpy();
-  setupHeaderAutoHide(lenis);
+  if (HEADER_AUTO_HIDE) {
+    setupHeaderAutoHide(lenis);
+  }
+  setupPageSnap(lenis);
   setupAnchorLinks();
 
   window.addEventListener('beforeunload', () => {
     gsap.ticker.remove(ticker);
     ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+    destroyPageSnap();
     destroyLenis();
   });
 }
@@ -135,32 +155,100 @@ function playRevealOut(element: HTMLElement, y = 24): void {
   });
 }
 
-function setupHeroIntro(): void {
-  const items = gsap.utils.toArray<HTMLElement>('[data-reveal="hero-item"]');
-  if (!items.length) return;
-
-  gsap.set(items, REVEAL_FROM);
-
-  gsap.to(items, {
-    ...REVEAL_IN,
-    stagger: 0.12,
-    delay: 0.28,
-  });
-}
-
 function setupBidirectionalReveals(): void {
-  const elements = gsap.utils.toArray<HTMLElement>(
-    '[data-reveal="head"], [data-reveal="item"], [data-reveal="panel"]',
-  );
+  const pptOwned = new Set<HTMLElement>();
+  const pptRevealSelector =
+    '[data-reveal="head"], [data-reveal="item"], [data-reveal="panel"], [data-reveal="hero-item"]';
 
-  const bindings = elements.map((element) => bindRevealTrigger(element));
+  gsap.utils.toArray<HTMLElement>('[data-ppt-snap]').forEach((section) => {
+    const items = gsap.utils.toArray<HTMLElement>(section.querySelectorAll(pptRevealSelector));
+    if (!items.length) return;
+
+    items.forEach((item) => pptOwned.add(item));
+    bindPptSectionReveal(section, items);
+  });
+
+  const loose = gsap.utils
+    .toArray<HTMLElement>('[data-reveal="head"], [data-reveal="item"], [data-reveal="panel"]')
+    .filter((element) => !pptOwned.has(element));
+
+  const bindings = loose.map((element) => bindRevealTrigger(element));
 
   ScrollTrigger.refresh();
 
   bindings.forEach(({ trigger, element, persist }) => {
     if (trigger.isActive) {
       playRevealIn(element, { once: persist });
+      return;
     }
+
+    // 页顶矮元素：首屏时整段区间已在 scroll=0 之前，isActive 永远为 false → 会卡在 opacity:0
+    // 只对这些「已越过区间但仍在视口」的元素强制入场，并改成只播一次，不影响中部进出节奏
+    if (trigger.progress >= 1 && isElementInView(element)) {
+      trigger.kill();
+      playRevealIn(element, { once: true });
+    }
+  });
+}
+
+function isElementInView(element: HTMLElement): boolean {
+  const rect = element.getBoundingClientRect();
+  const viewH = window.innerHeight || document.documentElement.clientHeight;
+  return rect.bottom > 0 && rect.top < viewH;
+}
+
+function bindPptSectionReveal(section: HTMLElement, items: HTMLElement[]): void {
+  gsap.set(items, REVEAL_FROM);
+  items.forEach((item) => setRevealState(item, 'hidden'));
+
+  const trigger = ScrollTrigger.create({
+    trigger: section,
+    start: 'top 72%',
+    end: 'bottom 28%',
+    onToggle: ({ isActive }) => {
+      if (isActive) {
+        playPptSectionIn(items);
+        return;
+      }
+      playPptSectionOut(items);
+    },
+  });
+
+  if (trigger.isActive) {
+    playPptSectionIn(items);
+  }
+}
+
+function playPptSectionIn(items: HTMLElement[]): void {
+  items.forEach((element, index) => {
+    gsap.killTweensOf(element);
+    setRevealState(element, 'showing');
+    gsap.fromTo(element, REVEAL_FROM, {
+      ...REVEAL_IN,
+      delay: PPT_REVEAL_HOLD + index * PPT_REVEAL_STAGGER,
+      overwrite: 'auto',
+      onComplete: () => setRevealState(element, 'shown'),
+      onInterrupt: () => setRevealState(element, 'hidden'),
+    });
+  });
+}
+
+function playPptSectionOut(items: HTMLElement[]): void {
+  // 倒序淡出，离开时也有节奏
+  const ordered = [...items].reverse();
+  ordered.forEach((element, index) => {
+    const state = getRevealState(element);
+    if (state === 'hidden' || state === 'hiding') return;
+
+    gsap.killTweensOf(element);
+    setRevealState(element, 'hiding');
+    gsap.to(element, {
+      ...REVEAL_OUT,
+      delay: index * 0.05,
+      overwrite: 'auto',
+      onComplete: () => setRevealState(element, 'hidden'),
+      onInterrupt: () => setRevealState(element, 'shown'),
+    });
   });
 }
 
@@ -278,7 +366,7 @@ function setupAnchorLinks(): void {
       if (!target) return;
 
       event.preventDefault();
-      scrollToTarget(target);
+      navigateToHashTarget(target);
     });
   });
 }

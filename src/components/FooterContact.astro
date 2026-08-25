@@ -301,13 +301,11 @@ const hasHref = (href?: string) => Boolean(href && href.startsWith('http'));
     box-shadow: 0 4px 12px rgba(22, 20, 16, 0.08);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .footer-contact.is-pulsing {
-      animation: none;
-      background-color: color-mix(in srgb, var(--accent) 18%, var(--accent-soft));
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
-    }
+  :global(html.reduce-motion) .footer-contact.is-pulsing {
+    animation: none;
+    background-color: color-mix(in srgb, var(--accent) 18%, var(--accent-soft));
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
   }
 
   @media (max-width: 640px) {

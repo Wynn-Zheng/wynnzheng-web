@@ -11,11 +11,19 @@ export function getScrollY(): number {
 }
 
 export function getHeaderOffset(): number {
-  const value = getComputedStyle(document.documentElement)
-    .getPropertyValue('--header-height')
-    .trim();
-  const parsed = Number.parseFloat(value);
-  return Number.isFinite(parsed) ? parsed : 64;
+  const header = document.querySelector<HTMLElement>('.site-header');
+  if (header) {
+    const height = header.getBoundingClientRect().height;
+    if (Number.isFinite(height) && height > 0) return height;
+  }
+
+  // --header-height 可能是 rem，不能 parseFloat；用探测节点换算为 px
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;visibility:hidden;height:var(--header-height)';
+  document.body.appendChild(probe);
+  const resolved = probe.getBoundingClientRect().height;
+  probe.remove();
+  return Number.isFinite(resolved) && resolved > 0 ? resolved : 64;
 }
 
 export function scrollToTarget(target: HTMLElement, options?: { immediate?: boolean }): void {

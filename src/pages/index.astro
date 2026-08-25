@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FaqAccordion from '../components/FaqAccordion.astro';
 import WorkCard from '../components/WorkCard.astro';
-import { site, services, processSteps, cooperation } from '../data/site';
+import { site, services, processSteps, cooperation, sections } from '../data/site';
 import { getCases } from '../utils/cases';
 
 const cases = getCases();
@@ -10,38 +10,34 @@ const { about } = site;
 ---
 
 <BaseLayout>
-  <section class="hero snap-section">
+  <section class="hero snap-section" data-ppt-snap>
     <div class="wrap module">
       <div class="hero__grid">
         <div class="hero__copy">
-          <p class="eyebrow" data-reveal="hero-item">Custom Web · Full-stack delivery</p>
+          <p class="eyebrow" data-reveal="hero-item">{site.hero.eyebrow}</p>
           <h1 data-reveal="hero-item">{site.name}</h1>
           <p class="hero__tagline" data-reveal="hero-item">{site.tagline}</p>
-          <p class="hero__lead" data-reveal="hero-item">
-            面向需要官网、业务站或完整前后端交付的客户。少套路、可预期，把需求落到可上线的站点。
-          </p>
+          <p class="hero__lead" data-reveal="hero-item">{site.hero.lead}</p>
           <div class="hero__actions" data-reveal="hero-item">
             <a class="btn btn--primary" href="#contact">联系合作</a>
             <a class="btn btn--ghost" href="#works">查看作品</a>
           </div>
         </div>
         <aside class="hero__panel surface module__panel" aria-label="工作室要点" data-reveal="hero-item">
-          <p class="hero__panel-label">Studio</p>
+          <p class="hero__panel-label">{site.hero.panelLabel}</p>
           <ul>
-            <li>结构先对齐，再动手做</li>
-            <li>交付可验收、可维护</li>
-            <li>个站作品可在线访问</li>
+            {site.hero.panelPoints.map((point) => <li>{point}</li>)}
           </ul>
         </aside>
       </div>
     </div>
   </section>
 
-  <section id="about" class="snap-section snap-section--tint">
+  <section id="about" class="snap-section snap-section--tint" data-ppt-snap>
     <div class="wrap module">
       <div class="section__head" data-reveal="head">
-        <p class="eyebrow">About</p>
-        <h2>{about.heading}</h2>
+        <p class="eyebrow">{sections.about.eyebrow}</p>
+        <h2>{sections.about.title}</h2>
       </div>
       <div class="about__body surface module__panel" data-reveal="panel">
         <p class="about__name">{about.name} · {about.role}</p>
@@ -50,12 +46,12 @@ const { about } = site;
     </div>
   </section>
 
-  <section id="services" class="snap-section">
+  <section id="services" class="snap-section" data-ppt-snap>
     <div class="wrap module">
       <div class="section__head" data-reveal="head">
-        <p class="eyebrow">Services</p>
-        <h2>可以一起做的事</h2>
-        <p>按目标裁剪范围，不堆无用模块。</p>
+        <p class="eyebrow">{sections.services.eyebrow}</p>
+        <h2>{sections.services.title}</h2>
+        <p>{sections.services.lead}</p>
       </div>
       <div class="cards">
         {
@@ -70,12 +66,12 @@ const { about } = site;
     </div>
   </section>
 
-  <section id="works" class="snap-section snap-section--tint">
+  <section id="works" class="snap-section snap-section--tint" data-ppt-snap>
     <div class="wrap module">
       <div class="section__head" data-reveal="head">
-        <p class="eyebrow">Selected work</p>
-        <h2>作品</h2>
-        <p>自研与可公开展示的交付示例；新案例放入 <code>public/cases/</code> 即可自动收录。</p>
+        <p class="eyebrow">{sections.works.eyebrow}</p>
+        <h2>{sections.works.title}</h2>
+        <p>{sections.works.lead}</p>
       </div>
       <div class="works-grid">
         {cases.map((item) => (
@@ -85,12 +81,12 @@ const { about } = site;
     </div>
   </section>
 
-  <section id="process" class="section section--flow" data-reveal-zone="persist">
+  <section id="process" class="snap-section" data-ppt-snap>
     <div class="wrap module">
       <div class="section__head" data-reveal="head">
-        <p class="eyebrow">Process</p>
-        <h2>怎么合作</h2>
-        <p>节点清楚，减少来回猜。</p>
+        <p class="eyebrow">{sections.process.eyebrow}</p>
+        <h2>{sections.process.title}</h2>
+        <p>{sections.process.lead}</p>
       </div>
       <ol class="steps">
         {
@@ -105,10 +101,18 @@ const { about } = site;
           ))
         }
       </ol>
+    </div>
+  </section>
 
+  <section id="cooperation" class="snap-section snap-section--tint" data-ppt-snap>
+    <div class="wrap module">
+      <div class="section__head" data-reveal="head">
+        <p class="eyebrow">{sections.cooperation.eyebrow}</p>
+        <h2>{sections.cooperation.title}</h2>
+        <p>{sections.cooperation.lead}</p>
+      </div>
       <div class="cooperation surface module__panel" data-reveal="panel">
         <div class="cooperation__head">
-          <h3 class="cooperation__title">合作说明</h3>
           <p class="cooperation__intro">{cooperation.intro}</p>
           <p class="cooperation__response">
             <strong>回复时间：</strong>{cooperation.responseTime}
@@ -129,11 +133,15 @@ const { about } = site;
           {cooperation.notes.map((note) => <li data-reveal="item">{note}</li>)}
         </ul>
         <div class="cooperation__cta" data-reveal="item">
-          <p>有项目想法？说明用途与大致时间，页脚可邮件、电话或社交联系。</p>
+          <p>{cooperation.ctaLead}</p>
           <a class="btn btn--primary" href="#contact">联系合作</a>
         </div>
       </div>
+    </div>
+  </section>
 
+  <section id="faq" class="snap-section" data-ppt-snap>
+    <div class="wrap module">
       <FaqAccordion />
     </div>
   </section>
@@ -315,13 +323,6 @@ const { about } = site;
     font-size: 0.875rem;
     color: var(--ink-muted);
     line-height: 1.55;
-  }
-
-  .cooperation__title {
-    margin: 0 0 0.5rem;
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 600;
   }
 
   .cooperation__intro {

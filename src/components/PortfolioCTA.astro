@@ -10,7 +10,7 @@ const { priceHint } = Astro.props;
 
 <section class="portfolio-cta surface module__panel" data-reveal="panel">
   {priceHint && <p class="portfolio-cta__price">{priceHint}</p>}
-  <p class="portfolio-cta__note">* 最终报价以具体需求清单为准</p>
+  <p class="portfolio-cta__note">{portfolioMeta.detailNote}</p>
   <p class="portfolio-cta__lead">{portfolioMeta.detailCta}</p>
   <a class="btn btn--primary" href="#contact">联系合作</a>
 </section>

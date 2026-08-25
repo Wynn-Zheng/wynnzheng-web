@@ -1,8 +1,8 @@
 {
   "title": "妄言工作室官网",
-  "subtitle": "工作室业务介绍与作品展示",
+  "subtitle": "业务介绍、作品展示与合作转化",
   "type": "自研作品",
-  "summary": "本站点：工作室业务介绍、服务说明、作品展示与联系方式。Astro 静态构建，加载快、易部署，无需服务器常驻 Node。",
+  "summary": "工作室业务官网：服务说明、可验证的作品案例、合作流程与联系方式集中呈现。Astro 静态构建，访问快、部署简单，无需服务器常驻 Node 进程。",
   "useCases": ["企业官网", "工作室品牌", "静态站点"],
   "url": "https://web.wynnzheng.icu",
   "tags": ["Astro", "TypeScript", "静态站", "响应式"],
@@ -12,45 +12,45 @@
   "githubUrl": "https://github.com/wynnzheng",
   "duration": "持续迭代（首版约 1 周）",
   "role": "全栈独立开发",
-  "deliverable": "1 套静态官网 + 作品详情页 + 部署脚本",
-  "background": "个人接单需要一张「能说明白、敢联系」的业务官网：服务、案例、流程和联系方式要在同一站点里一次说清，同时加载快、维护简单、部署不依赖常驻 Node。本站点即按这个目标搭建，也是作品集模块的落地示例。",
+  "deliverable": "静态官网 + 作品详情页 + 本地构建与部署脚本",
+  "background": "接单需要一张「看得懂、信得过、联系方便」的业务官网：服务、案例、流程与联系方式应在同一站点内一次说清，同时加载快、维护成本低、部署不依赖复杂运维。本站点即按这一目标搭建，也是作品集模块的落地示例。",
   "useCaseTable": [
     { "need": "工作室 / 个人品牌官网", "proves": "服务、案例、合作流程与联系路径完整呈现" },
-    { "need": "加载快、易部署", "proves": "Astro 静态导出，宝塔上传 dist 即可" },
-    { "need": "案例可持续增加", "proves": "public/cases/ 放文件夹自动收录，无需改代码" }
+    { "need": "访问快、部署简单", "proves": "Astro 静态导出，构建后上传即可上线" },
+    { "need": "案例可持续更新", "proves": "新增案例只需补充配置，无需改动核心代码" }
   ],
   "highlights": [
     {
-      "title": "文件夹驱动作品集",
-      "feature": "新增案例 = 新建 public/cases/ 子目录 + case.json",
-      "tech": "构建时 getCases() 自动读取并排序",
-      "benefit": "维护成本低，适合案例逐步增加的工作室站点",
+      "title": "可扩展的作品集",
+      "feature": "新增案例通过配置驱动，自动出现在作品列表",
+      "tech": "构建时读取案例数据并生成页面",
+      "benefit": "后续有新项目时更新成本低，站点可以持续积累案例而不反复改版",
       "image": "highlight-1.png"
     },
     {
-      "title": "静态构建与一键部署",
-      "feature": "npm run build 产出 dist，无服务器端运行时",
-      "tech": "Astro SSG + pack-upload.ps1 本地构建脚本",
-      "benefit": "托管成本低，上线快，适合展示型官网",
+      "title": "静态构建与快速部署",
+      "feature": "本地构建产出静态文件，上传至服务器即可访问",
+      "tech": "Astro SSG + 一键构建脚本",
+      "benefit": "托管成本低、上线路径清晰，适合展示型官网长期稳定运行",
       "image": "highlight-2.png"
     },
     {
-      "title": "滚动动效与联系转化",
-      "feature": "Lenis 平滑滚动、区块入场、页脚联系呼吸高亮",
-      "tech": "Lenis + GSAP ScrollTrigger，支持 reduced-motion 降级",
-      "benefit": "提升专业感，同时引导客户滚到联系区",
+      "title": "清晰的信息与联系路径",
+      "feature": "服务、流程、FAQ 与页脚联系区分层呈现，引导客户逐步了解",
+      "tech": "单页信息架构 + 平滑滚动与联系区高亮提示",
+      "benefit": "客户可先自行判断是否匹配，再决定联系，减少无效沟通",
       "image": "highlight-3.png"
     }
   ],
   "challenges": [
     {
-      "problem": "单页站点区块多，滚动动效容易造成「划不动」或与页脚联系区冲突。",
-      "solution": "弃用 scroll-snap，流程区采用 persist 模式只入场一次；联系按钮统一锚点到本页 #contact，与 Lenis 共用滚动控制器。"
+      "problem": "单页内容区块多，滚动交互复杂时容易出现卡顿，或联系入口行为不一致。",
+      "solution": "统一滚动控制器处理锚点跳转与平滑滚动，动效支持无障碍降级；所有「联系合作」入口均指向本页页脚，行为一致、路径清晰。"
     }
   ],
   "trust": {
     "consoleWatermark": false
   },
-  "priceHint": "同类展示型工作室官网参考 ¥3,000 起（以需求清单为准）",
+  "priceHint": "同类展示型工作室官网参考 ¥3,000 起",
   "lastUpdated": "2026-08-24"
 }

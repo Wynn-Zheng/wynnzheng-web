@@ -26,8 +26,8 @@ const pageDescription = item.subtitle ?? item.summary;
 ---
 
 <BaseLayout title={item.title} description={pageDescription} canonical={pageUrl}>
-  <article class="case-detail section">
-    <div class="wrap module">
+  <article class="case-detail">
+    <div class="wrap case-detail__stack">
       <header class="case-detail__top" data-reveal="head">
         <a class="case-detail__back" href="/#works">{portfolioMeta.backToWorks}</a>
         {item.lastUpdated && <p class="case-detail__updated">最后更新：{item.lastUpdated}</p>}
@@ -109,8 +109,8 @@ const pageDescription = item.subtitle ?? item.summary;
       {item.background && (
         <section class="case-block" data-reveal="item">
           <div class="section__head">
-            <p class="eyebrow">Background</p>
-            <h2>背景与目标</h2>
+            <p class="eyebrow">背景</p>
+            <h2>项目背景</h2>
           </div>
           <div class="case-block__body surface module__panel">
             <p>{item.background}</p>
@@ -122,7 +122,7 @@ const pageDescription = item.subtitle ?? item.summary;
         item.useCaseTable && item.useCaseTable.length > 0 && (
           <section class="case-block" data-reveal="item">
             <div class="section__head">
-              <p class="eyebrow">Fit</p>
+              <p class="eyebrow">场景</p>
               <h2>适用场景</h2>
             </div>
             <div class="case-table surface module__panel">
@@ -153,8 +153,8 @@ const pageDescription = item.subtitle ?? item.summary;
         item.highlights && item.highlights.length > 0 && (
           <section class="case-block" data-reveal="item">
             <div class="section__head">
-              <p class="eyebrow">Highlights</p>
-              <h2>核心亮点</h2>
+              <p class="eyebrow">亮点</p>
+              <h2>核心能力</h2>
             </div>
             <div class="case-highlights">
               {
@@ -183,11 +183,11 @@ const pageDescription = item.subtitle ?? item.summary;
                           <dd>{highlight.feature}</dd>
                         </div>
                         <div>
-                          <dt>技术</dt>
+                          <dt>实现</dt>
                           <dd>{highlight.tech}</dd>
                         </div>
                         <div>
-                          <dt>收益</dt>
+                          <dt>价值</dt>
                           <dd>{highlight.benefit}</dd>
                         </div>
                       </dl>
@@ -206,8 +206,8 @@ const pageDescription = item.subtitle ?? item.summary;
         item.challenges && item.challenges.length > 0 && (
           <section class="case-block" data-reveal="item">
             <div class="section__head">
-              <p class="eyebrow">Challenge</p>
-              <h2>关键难题</h2>
+              <p class="eyebrow">实现</p>
+              <h2>关键实现</h2>
             </div>
             <div class="case-challenges">
               {
@@ -254,7 +254,15 @@ const pageDescription = item.subtitle ?? item.summary;
 
 <style>
   .case-detail {
-    padding: clamp(2rem, 5vh, 3rem) 0 clamp(3rem, 7vh, 4.5rem);
+    /* 顶栏已占位，详情页顶部只需紧凑间距（勿再用首页 .section 的大 padding） */
+    padding: 1.15rem 0 clamp(3rem, 7vh, 4.5rem);
+  }
+
+  .case-detail__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    width: 100%;
   }
 
   .case-detail__top {
@@ -263,7 +271,7 @@ const pageDescription = item.subtitle ?? item.summary;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem 1rem;
-    margin-bottom: 1.25rem;
+    margin: 0;
   }
 
   .case-detail__back {
@@ -285,7 +293,7 @@ const pageDescription = item.subtitle ?? item.summary;
 
   .case-hero {
     padding: 1.25rem 1.2rem 1.1rem;
-    margin-bottom: 1.25rem;
+    margin: 0;
   }
 
   .case-hero__type {

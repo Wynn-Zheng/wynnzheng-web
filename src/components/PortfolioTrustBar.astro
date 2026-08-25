@@ -12,13 +12,13 @@ const lighthouse = trust?.lighthouse;
 const items: { label: string; value: string; href?: string }[] = [];
 
 if (githubUrl) {
-  items.push({ label: 'GitHub', value: '查看开源与提交记录', href: githubUrl });
+  items.push({ label: 'GitHub', value: '查看代码仓库与提交记录', href: githubUrl });
 }
 
 if (url && trust?.consoleWatermark) {
   items.push({
-    label: '控制台水印',
-    value: '访问线上站按 F12 可查看开发者署名',
+    label: '线上可验',
+    value: '访问站点并打开开发者工具，可看到开发者署名',
     href: url,
   });
 }

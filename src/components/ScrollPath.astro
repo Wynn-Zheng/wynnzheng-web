@@ -40,13 +40,11 @@
     overflow: visible;
   }
 
-  /* 尺寸由 scroll-path.ts 按路径比例计算，保证整条动线完整可见 */
+  /* 尺寸与 top 由 scroll-path.ts fitViewport 写入，保证整条动线在顶栏下可视区内完整可见 */
   .scroll-path__svg {
     position: absolute;
-    top: 50%;
     left: 50%;
     display: block;
-    transform: translate(-50%, -50%);
     overflow: visible;
   }
 
@@ -113,9 +111,7 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .scroll-path {
-      display: none;
-    }
+  :global(html.reduce-motion) .scroll-path {
+    display: none;
   }
 </style>

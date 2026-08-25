@@ -119,15 +119,20 @@ a {
   padding-bottom: clamp(2.5rem, 6vh, 3.5rem);
 }
 
-/* 全屏模块：至少占满一屏、内容垂直居中（无 scroll-snap，避免滚动阻力） */
+/* 全屏模块：可视窗口 = 视口减去常驻顶栏；PPT 吸附由 lenis/snap 负责（非 CSS scroll-snap） */
 .snap-section {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 100svh;
-  min-height: 100dvh;
+  min-height: calc(100svh - var(--header-height));
+  min-height: calc(100dvh - var(--header-height));
   padding-block: clamp(2.5rem, 7vh, 4.5rem);
+  scroll-margin-top: var(--header-height);
+}
+
+[data-ppt-snap] {
+  scroll-margin-top: var(--header-height);
 }
 
 .snap-section--tint {
@@ -196,15 +201,13 @@ a {
   border-color: var(--ink);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+html.reduce-motion {
+  scroll-behavior: auto;
+}
 
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
 }
