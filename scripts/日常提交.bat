@@ -1,9 +1,9 @@
 @echo off
 cd /d "%~dp0"
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0git-commit.ps1" %*
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0git-commit.ps1" -Auto -Push %*
 if errorlevel 1 goto fail
 echo.
-echo DONE OK - read messages above
+echo DONE OK - committed and pushed
 goto end
 :fail
 echo.

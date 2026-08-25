@@ -1,10 +1,15 @@
 # Daily git commit (author = you only, no Cursor Co-authored-by)
-# powershell -ExecutionPolicy Bypass -File .\scripts\git-commit.ps1 -Message "fix: xxx" -Push
+#
+# Double-click 日常提交.bat  -> Auto + Push (no prompts)
+# Manual:
+#   powershell -File .\scripts\git-commit.ps1 -Message "fix: xxx" -Push
+#   powershell -File .\scripts\git-commit.ps1 -Auto -Push
 
 param(
   [string]$Message,
   [switch]$Push,
-  [switch]$NoAdd
+  [switch]$NoAdd,
+  [switch]$Auto
 )
 
 $ErrorActionPreference = "Stop"
@@ -37,7 +42,12 @@ git diff --cached --stat
 Write-Host ""
 
 if (-not $Message) {
-  $Message = Read-Host "Commit message"
+  if ($Auto) {
+    $Message = "chore: update " + (Get-Date -Format "yyyy-MM-dd HH:mm")
+  }
+  else {
+    $Message = Read-Host "Commit message"
+  }
 }
 
 if ([string]::IsNullOrWhiteSpace($Message)) {
@@ -45,10 +55,14 @@ if ([string]::IsNullOrWhiteSpace($Message)) {
   exit 1
 }
 
-$confirm = Read-Host "Commit? [Y/n]"
-if ($confirm -match '^[Nn]') {
-  Write-Host "Cancelled." -ForegroundColor Yellow
-  exit 0
+Write-Host "Message: $Message" -ForegroundColor DarkGray
+
+if (-not $Auto) {
+  $confirm = Read-Host "Commit? [Y/n]"
+  if ($confirm -match '^[Nn]') {
+    Write-Host "Cancelled." -ForegroundColor Yellow
+    exit 0
+  }
 }
 
 $msgFile = New-TemporaryFile
@@ -80,5 +94,4 @@ if ($Push) {
 }
 else {
   Write-Host "Not pushed. To push later: git push" -ForegroundColor DarkGray
-  Write-Host "Or add -Push when running this script." -ForegroundColor DarkGray
 }
