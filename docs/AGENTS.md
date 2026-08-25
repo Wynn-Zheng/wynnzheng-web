@@ -7,7 +7,7 @@ npm install
 npm run dev
 ```
 
-Windows 可双击 `scripts/start-dev.bat`，或使用个站目录下的便携 Node（见 `scripts/start-dev.ps1`）。
+Windows 可双击 `scripts/本地开发.bat`，或运行 `scripts/start-dev.ps1`（便携 Node 路径在脚本内）。
 
 可选：Astro 后台模式（若环境支持）：
 

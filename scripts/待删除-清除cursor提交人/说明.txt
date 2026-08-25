@@ -1,0 +1,8 @@
+【待删除文件夹】清除 GitHub Contributors 里的 cursoragent
+
+用法：双击「清除cursor提交人.bat」
+
+确认 Contributors 只剩你自己后，删除整个文件夹：
+  scripts\待删除-清除cursor提交人
+
+注意：会重写提交历史，仅适合个人仓库。

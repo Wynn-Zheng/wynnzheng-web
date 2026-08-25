@@ -1,9 +1,6 @@
-# 妄言工作室官网 · 本地构建（产物在 dist/）
-# 用法:
-#   powershell -ExecutionPolicy Bypass -File .\scripts\pack-upload.ps1
-#   可选: -Zip  额外打成 zip，方便拖到宝塔上传
-#
-# 构建完成后，把 dist\ 里的内容上传到服务器站点根目录即可。
+# Build dist/, optional -Zip
+# powershell -ExecutionPolicy Bypass -File .\scripts\pack-upload.ps1
+# powershell -ExecutionPolicy Bypass -File .\scripts\pack-upload.ps1 -Zip
 
 param(
   [switch]$Zip
@@ -17,7 +14,7 @@ $NpmCmd = Join-Path $NodeHome "npm.cmd"
 $Dist = Join-Path $ProjectRoot "dist"
 
 Write-Host "========================================"
-Write-Host "  WynnZheng Studio build"
+Write-Host "  Build studio site"
 Write-Host "  Project: $ProjectRoot"
 Write-Host "  Output:  $Dist"
 Write-Host "========================================"
@@ -41,7 +38,7 @@ Write-Host "[info] Building (npm run build)..."
 & $NpmCmd run build
 if ($LASTEXITCODE -ne 0) {
   Write-Host "[ERROR] build failed" -ForegroundColor Red
-  exit $LASTEXITCODE
+  exit 1
 }
 
 if (-not (Test-Path -LiteralPath (Join-Path $Dist "index.html"))) {
@@ -63,7 +60,7 @@ if ($Zip) {
 }
 
 Write-Host ""
-Write-Host "Done. Upload the CONTENTS of dist\ to your Baota site root." -ForegroundColor Green
+Write-Host "Done. Upload CONTENTS of dist\ to server site root." -ForegroundColor Green
 Write-Host "  Local:  $Dist"
 Write-Host "  Server: /www/wwwroot/web.wynnzheng.icu/"
 Write-Host ""

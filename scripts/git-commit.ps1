@@ -1,0 +1,84 @@
+# Daily git commit (author = you only, no Cursor Co-authored-by)
+# powershell -ExecutionPolicy Bypass -File .\scripts\git-commit.ps1 -Message "fix: xxx" -Push
+
+param(
+  [string]$Message,
+  [switch]$Push,
+  [switch]$NoAdd
+)
+
+$ErrorActionPreference = "Stop"
+$ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+Set-Location -LiteralPath $ProjectRoot
+
+function Write-Step([string]$Text) {
+  Write-Host $Text -ForegroundColor Cyan
+}
+
+Write-Step "==> Repo: $ProjectRoot"
+Write-Host ""
+git status -sb
+Write-Host ""
+
+$changes = git status --porcelain
+if (-not $changes) {
+  Write-Host "Nothing to commit." -ForegroundColor Yellow
+  Write-Host "No file changes in this repo." -ForegroundColor DarkGray
+  exit 0
+}
+
+if (-not $NoAdd) {
+  Write-Step "==> git add -A"
+  git add -A
+}
+
+Write-Host ""
+git diff --cached --stat
+Write-Host ""
+
+if (-not $Message) {
+  $Message = Read-Host "Commit message"
+}
+
+if ([string]::IsNullOrWhiteSpace($Message)) {
+  Write-Host "Cancelled: empty commit message." -ForegroundColor Red
+  exit 1
+}
+
+$confirm = Read-Host "Commit? [Y/n]"
+if ($confirm -match '^[Nn]') {
+  Write-Host "Cancelled." -ForegroundColor Yellow
+  exit 0
+}
+
+$msgFile = New-TemporaryFile
+try {
+  $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+  [System.IO.File]::WriteAllText($msgFile.FullName, $Message, $utf8NoBom)
+  git commit -F $msgFile.FullName
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+finally {
+  Remove-Item -LiteralPath $msgFile.FullName -Force -ErrorAction SilentlyContinue
+}
+
+Write-Host ""
+Write-Host "OK Committed." -ForegroundColor Green
+git log -1 --format="  %h %s (%an <%ae>)"
+Write-Host ""
+
+if ($Push) {
+  $branch = (git branch --show-current).Trim()
+  if (-not $branch) {
+    Write-Host "Cannot detect branch. Skipping push." -ForegroundColor Red
+    exit 1
+  }
+  Write-Step "==> git push origin $branch"
+  git push origin $branch
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  Write-Host "OK Pushed to origin/$branch" -ForegroundColor Green
+}
+else {
+  Write-Host "Not pushed. To push later: git push" -ForegroundColor DarkGray
+  Write-Host "Or add -Push when running this script." -ForegroundColor DarkGray
+}

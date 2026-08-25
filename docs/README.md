@@ -25,7 +25,8 @@
 
 ```
 README.md（仓库根 · GitHub 展示）
-scripts/                         ← Windows 开发 / 构建脚本
+scripts/                         ← 中文 .bat 双击；英文 .ps1 逻辑
+  待删除-清除cursor提交人/     ← 一次性，确认后整夹删除
 docs/
   ├── README.md（本文件）
   ├── AGENTS.md / CLAUDE.md      ← AI 助手说明
