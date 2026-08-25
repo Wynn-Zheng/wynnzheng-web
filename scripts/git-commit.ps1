@@ -20,6 +20,22 @@ function Write-Step([string]$Text) {
   Write-Host $Text -ForegroundColor Cyan
 }
 
+function Push-IfNeeded {
+  if (-not $Push) {
+    Write-Host "Not pushed. To push later: git push" -ForegroundColor DarkGray
+    return
+  }
+  $branch = (git branch --show-current).Trim()
+  if (-not $branch) {
+    Write-Host "Cannot detect branch. Skipping push." -ForegroundColor Red
+    exit 1
+  }
+  Write-Step "==> git push origin $branch"
+  git push origin $branch
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  Write-Host "OK Pushed to origin/$branch" -ForegroundColor Green
+}
+
 Write-Step "==> Repo: $ProjectRoot"
 Write-Host ""
 git status -sb
@@ -27,14 +43,23 @@ Write-Host ""
 
 $changes = git status --porcelain
 if (-not $changes) {
-  Write-Host "Nothing to commit." -ForegroundColor Yellow
-  Write-Host "No file changes in this repo." -ForegroundColor DarkGray
+  Write-Host "Nothing to commit. Working tree clean." -ForegroundColor Yellow
+  Push-IfNeeded
   exit 0
 }
 
 if (-not $NoAdd) {
   Write-Step "==> git add -A"
   git add -A
+}
+
+# After add, CRLF-only "changes" may disappear (nothing left to commit)
+$staged = git diff --cached --name-only
+if (-not $staged) {
+  Write-Host "Nothing to commit after git add." -ForegroundColor Yellow
+  Write-Host "(Often only line-ending noise; repo is already up to date.)" -ForegroundColor DarkGray
+  Push-IfNeeded
+  exit 0
 }
 
 Write-Host ""
@@ -81,17 +106,4 @@ Write-Host "OK Committed." -ForegroundColor Green
 git log -1 --format="  %h %s (%an <%ae>)"
 Write-Host ""
 
-if ($Push) {
-  $branch = (git branch --show-current).Trim()
-  if (-not $branch) {
-    Write-Host "Cannot detect branch. Skipping push." -ForegroundColor Red
-    exit 1
-  }
-  Write-Step "==> git push origin $branch"
-  git push origin $branch
-  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-  Write-Host "OK Pushed to origin/$branch" -ForegroundColor Green
-}
-else {
-  Write-Host "Not pushed. To push later: git push" -ForegroundColor DarkGray
-}
+Push-IfNeeded
