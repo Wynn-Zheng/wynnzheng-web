@@ -11,6 +11,7 @@
 | 你想做什么 | 打开 |
 |------------|------|
 | 本地开发、构建、部署 | [开发指南.md](./开发指南.md)（脚本见仓库 `scripts/`） |
+| Git 推送 GitHub 网络代理 | [GitHub代理设置.md](./GitHub代理设置.md) |
 | 改邮箱、服务介绍、合作说明 | [编辑指南.md](./编辑指南.md) |
 | 新增 / 修改作品案例 | [public/cases/README.md](../public/cases/README.md) + [编辑指南](./编辑指南.md) |
 | 换微信分享预览图 | [微信分享预览图说明.md](./微信分享预览图说明.md) |
@@ -31,6 +32,7 @@ docs/
   ├── README.md（本文件）
   ├── AGENTS.md / CLAUDE.md      ← AI 助手说明
   ├── 开发指南.md                ← 本地开发 / 构建 / 部署
+  ├── GitHub代理设置.md          ← Git 推送 GitHub 代理开关
   ├── 编辑指南.md                ← 日常改内容
   ├── 待完善清单.md              ← 剩余 TODO
   ├── 滚动动效方案.md            ← scroll-*.ts / deck-motion
