@@ -1,6 +1,6 @@
 # 妄言工作室官网 · 本地构建（产物在 dist/）
 # 用法:
-#   powershell -ExecutionPolicy Bypass -File .\pack-upload.ps1
+#   powershell -ExecutionPolicy Bypass -File .\scripts\pack-upload.ps1
 #   可选: -Zip  额外打成 zip，方便拖到宝塔上传
 #
 # 构建完成后，把 dist\ 里的内容上传到服务器站点根目录即可。
@@ -10,28 +10,28 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Root = $PSScriptRoot
+$ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $NodeHome = "D:\projects\nashida-space\_local\tools\node-v24.7.0-win-x64"
 $NodeExe = Join-Path $NodeHome "node.exe"
 $NpmCmd = Join-Path $NodeHome "npm.cmd"
-$Dist = Join-Path $Root "dist"
+$Dist = Join-Path $ProjectRoot "dist"
 
 Write-Host "========================================"
 Write-Host "  WynnZheng Studio build"
-Write-Host "  Project: $Root"
+Write-Host "  Project: $ProjectRoot"
 Write-Host "  Output:  $Dist"
 Write-Host "========================================"
 
 if (-not (Test-Path -LiteralPath $NodeExe)) {
   Write-Host "[ERROR] Portable Node not found: $NodeExe" -ForegroundColor Red
-  Write-Host "Edit NodeHome in pack-upload.ps1 if needed."
+  Write-Host "Edit NodeHome in scripts/pack-upload.ps1 if needed."
   exit 1
 }
 
 $env:PATH = "$NodeHome;$env:PATH"
-Set-Location -LiteralPath $Root
+Set-Location -LiteralPath $ProjectRoot
 
-if (-not (Test-Path -LiteralPath (Join-Path $Root "node_modules\astro"))) {
+if (-not (Test-Path -LiteralPath (Join-Path $ProjectRoot "node_modules\astro"))) {
   Write-Host "[info] Installing dependencies..."
   & $NpmCmd install
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -54,7 +54,7 @@ Write-Host "[OK] Built $fileCount files in dist\"
 
 if ($Zip) {
   $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
-  $zipPath = Join-Path $Root "web-dist-$stamp.zip"
+  $zipPath = Join-Path $ProjectRoot "web-dist-$stamp.zip"
   if (Test-Path -LiteralPath $zipPath) {
     Remove-Item -LiteralPath $zipPath -Force
   }

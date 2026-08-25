@@ -1,13 +1,13 @@
 ## Development
 
-本地开发（与 `README.md`、`start-dev.ps1` 一致）：
+本地开发与构建见 [开发指南.md](./开发指南.md)。快速命令：
 
 ```bash
 npm install
 npm run dev
 ```
 
-Windows 可双击 `start-dev.bat`，或使用个站目录下的便携 Node（见 `start-dev.ps1`）。
+Windows 可双击 `scripts/start-dev.bat`，或使用个站目录下的便携 Node（见 `scripts/start-dev.ps1`）。
 
 可选：Astro 后台模式（若环境支持）：
 
@@ -19,9 +19,11 @@ astro dev --background
 
 ## Documentation
 
-仓库文档索引：[docs/README.md](docs/README.md)
+文档索引：[README.md](./README.md)
 
-作品集执行计划：[docs/作品集模块优化方案.md](docs/作品集模块优化方案.md)（V6，以 Astro + `public/cases/` 为准）
+作品集执行计划：[作品集模块优化方案.md](./作品集模块优化方案.md)（V6，以 Astro + `public/cases/` 为准）
+
+作品卡组件为 `WorkMini.astro`（非 WorkCard）。
 
 Full Astro documentation: https://docs.astro.build
 
