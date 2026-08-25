@@ -9,7 +9,7 @@
   "order": 2,
   "cover": "cover.png",
   "hasDetailPage": true,
-  "githubUrl": "https://github.com/wynnzheng",
+  "githubUrl": "https://github.com/Wynn-Zheng/wynnzheng-web",
   "duration": "持续迭代（首版约 1 周）",
   "role": "全栈独立开发",
   "deliverable": "静态官网 + 作品详情页 + 本地构建与部署脚本",

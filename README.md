@@ -41,18 +41,6 @@ npm run build
 npm run preview
 ```
 
-## Windows 便捷脚本
-
-脚本在 `scripts/` 目录（可选使用便携 Node，路径见 `scripts/start-dev.ps1`）：
-
-| 脚本 | 作用 |
-|------|------|
-| `scripts/start-dev.bat` | 安装依赖并启动开发服务器 |
-| `scripts/preview-dist.bat` | 构建后本地预览 `dist/` |
-| `scripts/打包.bat` | 一键构建，可选打 zip 便于上传 |
-
-PowerShell 若提示无法运行 `npm.ps1`，可改用 `npm.cmd run dev`，或直接双击 `scripts/start-dev.bat`。
-
 ## 技术栈
 
 - Astro 7
