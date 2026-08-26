@@ -24,3 +24,10 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# local-only docs (dev + business — not for git)
+_private/
+docs/
+
+# local-only scripts (dev/build/git helpers — not for git)
+/scripts/
